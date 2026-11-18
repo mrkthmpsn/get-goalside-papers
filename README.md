@@ -8,13 +8,14 @@ Blog-papers on football providers' open data. Each paper answers a question by m
 | 002 | [Tracking and pose smoothness](papers/002-tracking-smoothness/tracking-smoothness-ai.md) | How smooth SkillCorner's tracking positions and body pose are from one frame to the next, and how much of that is their rounding | 0.1.0 | `skillcorner.tracking`, `pose`, `phases_of_play`, each v1 |
 | 003 | [Pose checks and smoothing on engagements](papers/003-engagement-pose-checks/pose-checks-and-smoothing-on-engagements-ai.md) | How often a defender's body pose is inconsistent around on-ball engagements at the last line in open play, which checks find it, and how far smoothing goes | 0.1.0 | `skillcorner.pose`, `pose_frames`, `dynamic_events`, `phases_of_play`, each v1 |
 | 004 | [Event moments](papers/004-event-moments/event-moments-ai.md) | Where the start and end frames of SkillCorner's player possessions fall against the ball and the player, in time and on the pitch, and which frame to take as the moment of a pass | 0.1.0 | `skillcorner.dynamic_events`, `phases_of_play`, `tracking`, `tracking_frames`, `pose`, `pose_frames`, each v1 |
+| 005 | [Pose clean-up](papers/005-pose-clean-up/pose-clean-up-ai.md) | Which order and settings of dropping glitches, filling gaps, fitting bone lengths and smoothing best clean SkillCorner's body pose, judged on zigzag, bone lengths and kick speeds | 0.2.0 | `skillcorner.pose`, `pose_frames`, `tracking`, `dynamic_events`, `phases_of_play`, `match_players`, each v1 |
 
 ## Reproducing a paper
 
-The papers need Python 3.12, [uv](https://docs.astral.sh/uv/), and a clone of `get-goalside-code`, the repository of the `goalside` package, in the same parent folder as this repository, since `pyproject.toml` installs `goalside` from `../get-goalside-code`. Clone both, with `goalside` at the version the papers name:
+The papers need Python 3.12, [uv](https://docs.astral.sh/uv/), and a clone of `get-goalside-code`, the repository of the `goalside` package, in the same parent folder as this repository, since `pyproject.toml` installs `goalside` from `../get-goalside-code`. Clone both, with `goalside` at the version the paper names. Papers 001 to 004 name v0.1.0 and paper 005 names v0.2.0, which adds the pose clean-up module to v0.1.0 without changing any table:
 
 ```bash
-git clone --branch v0.1.0 https://github.com/mrkthmpsn/get-goalside-code.git
+git clone --branch v0.2.0 https://github.com/mrkthmpsn/get-goalside-code.git
 git clone https://github.com/mrkthmpsn/get-goalside-papers.git
 cd get-goalside-papers
 uv sync
@@ -42,7 +43,7 @@ for match_id in (1925299, 1996435):
     convert_pose(match_id)
 ```
 
-The two pose archives are about 600MB each, and converting each takes about 4.5 minutes. Each paper's appendix then gives the command for each of its scripts, which write their results to `outputs/` in the paper's folder.
+The two pose archives are about 600MB each, and converting each takes about 4.5 minutes. Each paper's appendix then gives the command for each of its scripts, which write their results to `outputs/` in the paper's folder. Paper 005 also reads paper 003's first-stage outputs, so `papers/003-engagement-pose-checks/engagement-windows.py` runs before it.
 
 ## Credit and licence
 
