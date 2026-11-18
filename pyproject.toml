@@ -3,7 +3,10 @@ name = "get-goalside-papers"
 version = "0"
 description = "Blog-papers on football providers' open data, each reproducible with a stated goalside version."
 requires-python = ">=3.12"
-dependencies = ["goalside"]
+dependencies = [
+    "goalside",
+    "matplotlib>=3.11.2",
+]
 
 [tool.uv]
 package = false
