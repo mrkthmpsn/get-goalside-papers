@@ -3,6 +3,8 @@ goalside: 0.2.0
 history:
 - date: 2026-11-29
   event: published
+- date: 2026-11-29
+  event: revised
 ---
 
 # 'Crouch, pause, engage': splitting defensive encounters with ball-carriers into phases
@@ -365,7 +367,7 @@ Most challenges start within 0.2s of the players coming within 2m of each other,
 - **The data is two matches from one competition.** There are 9 centre-backs and 9 full-backs, with under cumulative 800 minutes for each group, and many of the cells in Table 8, which divides encounters by approach category and position group, hold fewer than 10 encounters, where one more challenge would change the rate by 10 percentage points or more. This also has obvious limitations on the ability to tell apart observed differences from chance.
 - **The phase rules come from one person's assessment on a few dozen encounters**, and were not tested with any types of rater reliability measures.
 - **The start and end of a hold depend on SkillCorner's possession times.** A possession recorded as starting late or ending early would cut a hold short, and this also has implications for doing similar work with a different provider.
-- **Pose data is least accurate when players are close together**, which is also when the leg distance decides whether there is a challenge. After cleaning, the largest movement of a limb joint out and back between frames has a 99th percentile of 52cm in frames with another player within 1m, compared to 31cm in ordinary frames ([pose clean-up blog-paper](../005-pose-clean-up/pose-clean-up-ai.md)).
+- **Pose data is least accurate when players are close together**, which is also when the leg distance decides whether there is a challenge. After cleaning, the largest movement of a limb joint out and back between frames has a 99th percentile of 51cm in frames with another player within 1m, compared to 31cm in ordinary frames ([pose clean-up blog-paper](../005-pose-clean-up/pose-clean-up-ai.md)).
 - **'Everyone else' is a broad group of all other positions** - of midfielders, wingers, and forwards -, who are likely to differ from each other as well as from defenders.
 
 ## 7. Implications
@@ -761,4 +763,4 @@ The count is most sensitive to the leg distance that has to be reached, where 0.
 
 ## Revisions
 
-None since publication.
+**2026-11-29.** The limitation on pose data at close range quotes the pose clean-up blog-paper's 99th-percentile limb zigzag in close frames as 51cm, where it had 52cm, following that paper's revision of the same date, which pairs pose frames with tracking frames through `goalside`'s `tracking_frame` function. No result of this paper changes, because the bone lengths it takes from that paper's `bone_lengths.parquet` are the all-frames lengths, which the revision leaves as they were.
