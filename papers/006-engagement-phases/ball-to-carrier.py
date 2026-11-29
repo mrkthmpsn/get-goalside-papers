@@ -10,14 +10,15 @@ import numpy as np
 import polars as pl
 
 from goalside.skillcorner.dynamic_events import scan_dynamic_events
+from goalside.skillcorner.frames import pose_frame
 from goalside.skillcorner.pose import scan_pose, scan_pose_frames
 
 poss = (scan_dynamic_events().filter(pl.col("match_id").is_in((1925299, 1996435))
                                    & (pl.col("event_type").cast(pl.String) == "player_possession"))
         .select(pl.col("match_id").cast(pl.Int64), pl.col("period").cast(pl.Int64), "player_id", "frame_start", "frame_end",
                 pl.col("end_type").cast(pl.String)).collect())
-poss = poss.with_columns(f0=(pl.col("frame_start") * 2.5 + 0.5).floor().cast(pl.Int32),
-                         f1=(pl.col("frame_end") * 2.5 + 0.5).floor().cast(pl.Int32), pid=pl.int_range(pl.len()))
+poss = poss.with_columns(f0=pose_frame(pl.col("frame_start")).cast(pl.Int32),
+                         f1=pose_frame(pl.col("frame_end")).cast(pl.Int32), pid=pl.int_range(pl.len()))
 frames = poss.with_columns(frame=pl.int_ranges("f0", pl.col("f1") + 1)).explode("frame").with_columns(
     pl.col("frame").cast(pl.Int32), rel=(pl.col("frame") - pl.col("f0")) / (pl.col("f1") - pl.col("f0")).clip(1))
 hips = (scan_pose().filter(pl.col("joint").cast(pl.String) == "midHip")

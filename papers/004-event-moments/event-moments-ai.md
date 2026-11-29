@@ -3,6 +3,8 @@ goalside: 0.1.0
 history:
 - date: 2026-11-03
   event: published
+- date: 2026-11-29
+  event: revised
 ---
 
 # Studs not quite on the ball: When and where SkillCorner's open data on-ball events happen, relative to ball position and the player pose data
@@ -317,7 +319,7 @@ keep starts and ends with all 25 pose frames
 closest = pose frame with the smallest foot_ball → its offset / 25 fps and its distance
 
 tracking_ball_at_pose_frames:
-    before = pose_frame × 2 // 5; weight = (pose_frame × 2 mod 5) / 5
+    before = tracking_frame(pose_frame), pose_frame × 2 // 5; weight = (pose_frame × 2 mod 5) / 5
     ball   = (1 − weight) × ball(before) + weight × ball(before + 1)
 ```
 
@@ -332,8 +334,8 @@ pose_ball: over each period of pose_frames, frames where |ball(f + 1) − 2 × b
 logged_positions: |logged xy − player tracking xy| at the event frame, by match, start and end
 ```
 
-**Reuse.** The `to_pitch_frame` function in `goalside.skillcorner.frames` converts the logged positions, and the `pose_frame` function the event frames. The ball's 'second difference' around an event frame would belong in `goalside` as a function that returns the frame of a touch near a given event.
+**Reuse.** The `to_pitch_frame` function in `goalside.skillcorner.frames` converts the logged positions, and the `pose_frame` function the event frames, and its `tracking_frame` function gives the tracking frame each pose frame falls in, for the interpolated tracking ball. The ball's 'second difference' around an event frame would belong in `goalside` as a function that returns the frame of a touch near a given event.
 
 ## Revisions
 
-None since publication.
+**2026-11-29.** `event-moments.py` takes the tracking frame each pose frame falls in, for the tracking ball interpolated to pose frames, from `goalside`'s `tracking_frame` function, where it had computed the same `pose_frame × 2 // 5` itself. The function is in `goalside v0.1.0` and gives the same frames, so the script's output and every result in the paper are unchanged.

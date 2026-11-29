@@ -32,7 +32,7 @@ import polars as pl
 from goalside.skillcorner.constants import POSE_FPS, TRACKING_FPS
 from goalside.skillcorner.dynamic_events import scan_dynamic_events
 from goalside.skillcorner.event_types import EndType, EventType, PhaseType, StartType
-from goalside.skillcorner.frames import DYNAMIC_EVENTS_COORDINATES, pose_frame, to_pitch_frame
+from goalside.skillcorner.frames import DYNAMIC_EVENTS_COORDINATES, pose_frame, to_pitch_frame, tracking_frame
 from goalside.skillcorner.phases_of_play import scan_phases_of_play
 from goalside.skillcorner.pose import scan_pose, scan_pose_frames
 from goalside.skillcorner.tracking import scan_tracking, scan_tracking_frames
@@ -197,8 +197,8 @@ def tracking_ball_at_pose_frames() -> pl.LazyFrame:
     ball = scan_tracking_frames().filter(pl.col("match_id").is_in(MATCH_IDS)).select(
         "match_id", "frame", "ball_data_x", "ball_data_y", "ball_data_z")
     pose_frames = scan_pose_frames().filter(pl.col("match_id").is_in(MATCH_IDS)).select("match_id", "frame")
-    # pose frame p is tracking frame p / 2.5, which lies `weight` of the way from `before` to `before + 1`
-    placed = pose_frames.with_columns(before=(pl.col("frame") * 2 // 5).cast(pl.Int32), weight=(pl.col("frame") * 2 % 5) / 5)
+    # pose frame p falls in tracking frame `before`, and p / 2.5 lies `weight` of the way from `before` to `before + 1`
+    placed = pose_frames.with_columns(before=tracking_frame(pl.col("frame")).cast(pl.Int32), weight=(pl.col("frame") * 2 % 5) / 5)
     placed = placed.join(ball.rename({"frame": "before"}), on=["match_id", "before"]).join(
         ball.with_columns(pl.col("frame") - 1).rename({"frame": "before"}), on=["match_id", "before"], suffix="_after")
     return placed.select("match_id", "frame", *[
