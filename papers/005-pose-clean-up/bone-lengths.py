@@ -9,8 +9,8 @@ match and measures each bone's median length over the frames it selects:
 - `all`: every on-screen frame;
 - `first10s`: the player's first 250 on-screen frames;
 - `random10s-seed0` to `-seed4`: 250 consecutive on-screen frames from a random start;
-- `speed0-1`, `speed0-2` and `speed2-4`: frames whose tracking speed, at the nearest
-  tracking frame, is from the lower bound to below the upper one (m/s);
+- `speed0-1`, `speed0-2` and `speed2-4`: frames whose tracking speed, at the tracking frame
+  the pose frame falls in, is from the lower bound to below the upper one (m/s);
 - `ordinary`: the defender's 25 frames before the physical start of each of paper 003's
   engagements with pose.
 

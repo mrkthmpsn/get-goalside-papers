@@ -26,7 +26,7 @@ from goalside.skillcorner.constants import POSE_FPS, TRACKING_FPS
 from goalside.skillcorner.dynamic_events import scan_dynamic_events
 from goalside.skillcorner.event_types import EndType, EventType, PhaseType
 from goalside.skillcorner.facing import facing_angle, to_facing_frame
-from goalside.skillcorner.frames import pose_frame
+from goalside.skillcorner.frames import pose_frame, tracking_frame
 from goalside.skillcorner.match import scan_match_players
 from goalside.skillcorner.phases_of_play import scan_phases_of_play
 from goalside.skillcorner.pose import scan_pose, scan_pose_frames
@@ -44,14 +44,6 @@ TURN_MIN_SPEED = 1.0  # below this speed (m/s) a player's heading is too unstabl
 LABELS = ("ordinary", "active", "on_ball", "close")
 
 PAPER_003 = Path(__file__).resolve().parent.parent / "003-engagement-pose-checks" / "outputs"
-
-
-def nearest_tracking_frame(frame):
-    """The 10fps tracking frame nearest a 25fps pose frame, SkillCorner's `floor(0.4 × frame + 0.5)`.
-
-    A pose frame's movement labels and tracking speed come from this frame.
-    """
-    return (4 * frame + 5) // 10
 
 
 # --- tracking -------------------------------------------------------------------------
@@ -72,9 +64,9 @@ def tracking_speed(tracking: Frame) -> Frame:
 
 
 def speed_at_pose_frames(pose: PlayerPose, speeds: pl.DataFrame) -> np.ndarray:
-    """Tracking speed at each frame of `pose`, from its nearest tracking frame, NaN where unknown."""
+    """Tracking speed at each frame of `pose`, from the tracking frame it falls in (`goalside`'s `tracking_frame`), NaN where unknown."""
     frames = pl.DataFrame({"match_id": pose.match_id, "period": pose.period, "player_id": pose.player_id,
-                           "frame": nearest_tracking_frame(pose.frames)})
+                           "frame": tracking_frame(pose.frames)})
     right = speeds.select(*(pl.col(k).cast(pl.Int64) for k in (*KEYS, "frame")), "speed")
     return (frames.with_columns(pl.all().cast(pl.Int64)).join(right, on=[*KEYS, "frame"], how="left",
                                                               maintain_order="left")
@@ -213,7 +205,7 @@ def movement_labels(items: list[WindowPose], motion: pl.DataFrame,
                     thresholds: tuple[float, float]) -> list[dict[str, np.ndarray]]:
     """Per window pose, boolean masks over its rows: `all`, `ordinary`, `active`, `on_ball` and `close`.
 
-    A pose frame takes the labels of its nearest tracking frame. `ordinary` and `active`
+    A pose frame takes the labels of the tracking frame it falls in (`goalside`'s `tracking_frame`). `ordinary` and `active`
     leave out frames tracking cannot label, so they need not add up to `all`.
 
     Args:
@@ -224,7 +216,7 @@ def movement_labels(items: list[WindowPose], motion: pl.DataFrame,
     rows = pl.concat([pl.DataFrame({"i": i, "match_id": item.pose.match_id, "period": item.pose.period,
                                     "player_id": item.pose.player_id, "pose_frame": item.pose.frames})
                       for i, item in enumerate(items)]).with_columns(
-        frame=nearest_tracking_frame(pl.col("pose_frame"))).with_columns(pl.all().cast(pl.Int64))
+        frame=tracking_frame(pl.col("pose_frame"))).with_columns(pl.all().cast(pl.Int64))
     labels = motion.select(*(pl.col(k).cast(pl.Int64) for k in (*KEYS, "frame")), "acceleration", "turn_rate",
                            "nearest_m")
     possession = scan_pose_frames().select(pl.col("match_id").cast(pl.Int64), pl.col("period").cast(pl.Int64),

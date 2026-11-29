@@ -22,10 +22,11 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from goalside.skillcorner.frames import tracking_frame
 from goalside.skillcorner.tracking import scan_tracking
 
 from samples import (
-    MATCH_IDS, load_sample, movement_labels, nearest_player, nearest_tracking_frame, sample_windows, save_sample,
+    MATCH_IDS, load_sample, movement_labels, nearest_player, sample_windows, save_sample,
     tracking_motion, window_poses,
 )
 
@@ -50,7 +51,7 @@ def main() -> None:
     # the active thresholds over the sample's own player-frames
     keys = pl.concat([pl.DataFrame({"match_id": i.pose.match_id, "period": i.pose.period,
                                     "player_id": i.pose.player_id,
-                                    "frame": nearest_tracking_frame(i.pose.frames)}) for i in items]).unique()
+                                    "frame": tracking_frame(i.pose.frames)}) for i in items]).unique()
     in_sample = motion.with_columns(pl.col("match_id", "period", "player_id", "frame").cast(pl.Int64)).join(
         keys.with_columns(pl.all().cast(pl.Int64)), on=["match_id", "period", "player_id", "frame"], how="semi")
     thresholds = (float(in_sample["acceleration"].abs().quantile(QUANTILE)),
