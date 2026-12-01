@@ -38,8 +38,9 @@ import polars as pl
 
 from goalside.skillcorner.constants import POSE_FPS, TRACKING_FPS
 from goalside.skillcorner.dynamic_events import scan_dynamic_events
-from goalside.skillcorner.frames import pose_tracking_rows
+from goalside.skillcorner.frames import pose_frame, pose_tracking_rows
 from goalside.skillcorner.match import scan_match_periods
+from goalside.skillcorner.movement import with_movement
 from goalside.skillcorner.phases_of_play import scan_phases_of_play
 from goalside.skillcorner.pose import scan_pose, scan_pose_frames
 from goalside.skillcorner.tracking import scan_tracking, scan_tracking_frames
@@ -53,24 +54,10 @@ def quantiles(series: pl.Series) -> dict[str, float]:
 
 
 def tracking_with_speed(match_id: int) -> pl.DataFrame:
-    """Tracking rows for one match, with each player's speed over the frames either side."""
-    return (
-        scan_tracking().filter(pl.col("match_id") == match_id)
-        .select("period", "frame", "player_id", "x", "y", "is_detected")
-        .collect()
-        .sort("period", "player_id", "frame")
-        .with_columns(
-            speed=(
-                ((pl.col("x").shift(-1) - pl.col("x").shift(1)) ** 2
-                 + (pl.col("y").shift(-1) - pl.col("y").shift(1)) ** 2).sqrt()
-                * TRACKING_FPS / 2
-            ).over("period", "player_id"),
-            gap=(pl.col("frame").shift(-1) - pl.col("frame").shift(1)).over("period", "player_id"),
-        )
-        # speed only where both neighbouring frames exist
-        .with_columns(speed=pl.when(pl.col("gap") == 2).then(pl.col("speed")))
-        .drop("gap")
-    )
+    """Tracking rows for one match, with each player's speed over the frames either side (`goalside`'s `with_movement`)."""
+    tracking = (scan_tracking().filter(pl.col("match_id") == match_id)
+                .select("period", "frame", "player_id", "x", "y", "is_detected").collect())
+    return with_movement(tracking).drop("direction", "acceleration", "turn_rate").sort("period", "player_id", "frame")
 
 
 def frames_without_players(match_id: int, tracking: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame, pl.DataFrame]:
@@ -182,7 +169,7 @@ def frame_timestamps(match_id: int) -> dict:
         "timestamp_join_tracking_frames": by_clock.select("period", "frame").n_unique(),
         "timestamp_join_odd_tracking_frames": by_clock.filter(pl.col("frame") % 2 == 1).height,
         "timestamp_join_pairs_differing_from_arithmetic": by_clock.filter(
-            pl.col("pose_frame") != pl.col("frame") * POSE_FPS // TRACKING_FPS).height,
+            pl.col("pose_frame") != pose_frame(pl.col("frame"))).height,
         "pose_frames_repeating_a_timestamp": [
             {"period": p, "pose_frame": f, "timestamp_s": ts.total_seconds(), "past_period_end": f > ends[p]}
             for p, f, ts in repeats.iter_rows()

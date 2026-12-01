@@ -3,6 +3,8 @@ goalside: 0.1.0
 history:
 - date: 2026-11-03
   event: published
+- date: 2026-12-01
+  event: revised
 ---
 
 # Lights, camera, action: SkillCorner open data camera coverage
@@ -247,8 +249,8 @@ Median (90th percentile) tracking–pose distance in metres, by the player's spe
 
 | Running speed | Match A, median (90th percentile) distance (m) | Match A, player-frames | Match B, median (90th percentile) distance (m) | Match B, player-frames |
 | --- | --- | --- | --- | --- |
-| 0–2m/s | 0.226 (0.576) | 158,564 | 0.208 (0.465) | 156,794 |
-| 2–4m/s | 0.216 (0.541) | 108,508 | 0.193 (0.427) | 110,715 |
+| 0–2m/s | 0.226 (0.576) | 158,564 | 0.208 (0.465) | 156,795 |
+| 2–4m/s | 0.216 (0.541) | 108,508 | 0.193 (0.427) | 110,714 |
 | 4–6m/s | 0.215 (0.554) | 33,320 | 0.186 (0.410) | 38,088 |
 | Over 6m/s | 0.228 (0.719) | 4,606 | 0.184 (0.401) | 7,425 |
 
@@ -376,7 +378,7 @@ paired   = pose_tracking_rows(tracking)  LEFT JOIN  pose  ON (period, pose_frame
 → pairs, pairs with a pose frame, pairs with timestamp == pose_timestamp
 
 by_clock = tracking  INNER JOIN  pose  ON (period, timestamp = pose_timestamp)
-→ rows, distinct tracking frames, odd tracking frames, pairs where pose_frame ≠ frame × 25 / 10
+→ rows, distinct tracking frames, odd tracking frames, pairs where pose_frame ≠ pose_frame(frame)
 
 repeats  = pose rows whose pose_timestamp appears more than once in the period
 past_end = pose_frame > match_periods end_frame × 2.5
@@ -385,10 +387,9 @@ past_end = pose_frame > match_periods end_frame × 2.5
 **`tracking_with_speed`: speed from the frames either side.**
 
 ```
-rows = tracking for the match, sorted by (period, player_id, frame)
-for each row, within (period, player_id):
-    speed = |position(next row) − position(previous row)| × 10 fps / 2
-    keep speed only if next.frame − previous.frame == 2     # no gap either side
+rows  = tracking for the match
+speed = goalside's with_movement(rows): |position(f + 1) − position(f − 1)| × 10 fps / 2, as Float32,
+        null unless the player has rows at frames f − 1 and f + 1     # no gap either side
 ```
 
 **`tracking_summary`: detection and frames without players.**
@@ -440,4 +441,4 @@ by speed band (cut at 2, 4, 6 m/s): median and 90th percentile
 
 ## Revisions
 
-None since publication.
+**2026-12-01.** The analysis script takes each player's speed from `goalside`'s `with_movement` function, and compares the timestamp join's pairs with `goalside`'s `pose_frame` function, where it had computed both itself. `with_movement` uses the same formula and gives the same speed on every frame, but returns it as a 32-bit float, so one player-frame in Match B whose speed is within rounding of 2m/s moves from the 2–4m/s band to the 0–2m/s band in section 4.5's table (156,795 and 110,714 player-frames, where they were 156,794 and 110,715). No other number changes.
