@@ -5,6 +5,8 @@ history:
   event: published
 - date: 2026-11-29
   event: revised
+- date: 2026-12-01
+  event: revised
 ---
 
 # Body horror: Finding thresholds and order for the adjustment of SkillCorner open body pose data
@@ -90,13 +92,13 @@ Two further findings:
 - _thighs, shins, and upper arms_, the six long limb bones;
 - _foot bones_, the six bones from each ankle to its heel and toes, reported apart because a foot bone is only 5–20cm long, so an error of a few centimetres is a large share of it.
 
-**Movement type.** Each pose frame takes the labels of the tracking frame it falls in (`goalside`'s `tracking_frame` function, `pose_frame ÷ 2.5` rounded down), so pose frames 5000 to 5002 take the labels of tracking frame 2000. The labels come from tracking, which SkillCorner's [body pose README](https://github.com/SkillCorner/opendata/blob/master/data/bodypose/README.md) states is generated separately from pose, so a pose error cannot decide them. Acceleration is the change in tracking speed between the frames either side, over the 0.2s between them, and turn rate the change in heading over the same interval. Both use detected positions only, and turn rate is undefined below 1m/s.
+**Movement type.** Each pose frame takes the labels of the tracking frame it falls in (`goalside`'s `tracking_frame` function, `pose_frame ÷ 2.5` rounded down), so pose frames 5000 to 5002 take the labels of tracking frame 2000. The labels come from tracking, which SkillCorner's [body pose README](https://github.com/SkillCorner/opendata/blob/master/data/bodypose/README.md) states is generated separately from pose, so a pose error cannot decide them. Speed, acceleration, and turn rate come from `goalside`'s `with_movement` function, given detected positions only. Acceleration is the rate of change of speed, the second difference of position over the two tracking frames either side projected on the direction of travel, and turn rate is the rate of change of that direction, used here as its size in °/s and undefined below 1m/s.
 
-- **Active:** |acceleration| above 1.29m/s², or turn rate above 34.4°/s. These are the 80th percentiles of each over the general sample's player-frames.
+- **Active:** |acceleration| above 1.30m/s², or turn rate above 34.9°/s. These are the 80th percentiles of each over the general sample's player-frames.
 - **Ordinary:** a frame with a known acceleration that is not active.
 - Frames tracking cannot label are neither ordinary nor active.
 
-Neither pose errors nor the pose clean-up can change a frame's label. Tracking has errors of its own, which differencing amplifies: the 99th percentile of |acceleration| over each match's tracking is 3.5–3.7m/s², within what players do, but its largest values reach 24m/s², which no player does, so some frames are labelled active by tracking noise.
+Neither pose errors nor the pose clean-up can change a frame's label. Tracking has errors of its own, which differencing amplifies: the 99th percentile of |acceleration| over each match's tracking is 3.6–3.7m/s², within what players do, but its largest values reach 34m/s², which no player does, so some frames are labelled active by tracking noise.
 
 **On the ball.** The player is the one in possession at that frame (`possession_player_id` in the `skillcorner.pose_frames` table).
 
@@ -134,8 +136,8 @@ Measurement error is present in every kind of frame in the sample, as is common 
 </thead>
 <tbody>
 <tr><td>all</td><td>415,963</td><td>12.6</td><td>95.4</td><td>11.7</td><td>95.6</td><td>6.8</td><td>32.2</td><td>8.5</td><td>121</td></tr>
-<tr><td>ordinary</td><td>276,232</td><td>11.8</td><td>86.7</td><td>10.9</td><td>87.3</td><td>6.6</td><td>27.1</td><td>8.0</td><td>92</td></tr>
-<tr><td>active</td><td>130,690</td><td>14.3</td><td>104.6</td><td>13.6</td><td>104.4</td><td>7.3</td><td>34.4</td><td>9.6</td><td>143</td></tr>
+<tr><td>ordinary</td><td>276,030</td><td>11.8</td><td>86.7</td><td>10.9</td><td>87.3</td><td>6.6</td><td>27.0</td><td>8.0</td><td>92</td></tr>
+<tr><td>active</td><td>130,790</td><td>14.3</td><td>104.5</td><td>13.6</td><td>104.3</td><td>7.3</td><td>34.6</td><td>9.6</td><td>143</td></tr>
 </tbody>
 </table>
 
@@ -218,13 +220,13 @@ The data is SkillCorner's open data for Match A and Match B, as `goalside v0.2.0
 | Sample | Match A | Match B | Used for | Leaves out |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | **General sample:** 200 random, non-overlapping 3s windows of open play per match, every outfield player with pose in them | 198 windows with pose, 3,055 player-windows, 198,019 frames with pose | 196 windows, 3,403 player-windows, 231,810 frames | the base for every check; the normal range | goalkeepers, set pieces, minutes with no broadcast pose, players the camera does not show |
-| … of which ordinary / active frames | 127,499 / 63,948 | 157,073 / 70,793 | | |
+| … of which ordinary / active frames | 127,419 / 63,981 | 156,922 / 70,886 | | |
 | … on the ball / close frames | 4,990 / 3,985 | 4,442 / 5,931 | | |
 | **Passes:** footed passes whose kicking foot is classified, with the passer's pose 15 frames either side | 535 of 866 | 477 of 843 | the normal range; the pass ceiling | passes whose foot is unclear |
 | **Shots:** 'planted foot' footed shots (possessions ending in a shot, headers excluded) whose kicking foot is classified, same windows | 10 of 24 | 11 of 28 | the shot floor; the glitch multiple | shots struck on the run, where both feet move fast; headers |
 | **Engagement close frames** | 1,509 frames, 14 engagements | 1,188 frames, 10 engagements | stress test at close range | everyone but the defender |
 | **Every on-screen frame of every player** | 32 players | 30 players | bone lengths and their sources | — |
-| **Clean stretches:** runs of 21 or more frames from the general sample with complete pose and no glitch at the default thresholds, labelled at their centre | 1,500 ordinary of 4,241; 1,500 active of 1,950 (pooled) | | the gap limits | frames with glitches, kicks |
+| **Clean stretches:** runs of 21 or more frames from the general sample with complete pose and no glitch at the default thresholds, labelled at their centre | 1,500 ordinary of 4,238; 1,500 active of 1,951 (pooled) | | the gap limits | frames with glitches, kicks |
 
 Shots are kept out of the normal range so that they can test it. Of the 52 footed shots, 51 have complete pose from 3 frames before the kick to 2 after. Of those, 28 fail the speed signal and 17 the forward-travel signal, which leaves the 21 that both signals classify (`shot_selection.parquet`). The shots left out are mostly struck on the run, where the standing foot is moving fast too.
 
@@ -293,11 +295,11 @@ The gap limit was set by deleting frames from clean stretches and filling them. 
 <tr><th>1 frame</th><th>2 frames</th><th>3 frames</th><th>1 frame</th><th>2 frames</th><th>3 frames</th></tr>
 </thead>
 <tbody>
-<tr><td>head</td><td>5.0</td><td>2.1</td><td>3.7</td><td>4.9</td><td>5.8</td><td>2.7</td><td>4.8</td><td>6.0</td></tr>
-<tr><td>trunk</td><td>3.6</td><td>2.1</td><td>3.4</td><td>4.6</td><td>4.1</td><td>2.5</td><td>4.5</td><td>5.7</td></tr>
-<tr><td>knees, elbows</td><td>4.3</td><td>2.5</td><td>4.7</td><td>6.7</td><td>5.2</td><td>3.2</td><td>6.0</td><td>8.2</td></tr>
-<tr><td>ankles, wrists</td><td>5.9</td><td>3.3</td><td>6.6</td><td>9.7</td><td>7.0</td><td>4.4</td><td>8.7</td><td>12.0</td></tr>
-<tr><td>feet, hands</td><td>6.6</td><td>3.8</td><td>7.9</td><td>11.8</td><td>7.9</td><td>5.1</td><td>10.3</td><td>14.3</td></tr>
+<tr><td>head</td><td>5.0</td><td>2.3</td><td>3.8</td><td>5.2</td><td>5.9</td><td>2.6</td><td>4.7</td><td>5.9</td></tr>
+<tr><td>trunk</td><td>3.6</td><td>2.1</td><td>3.6</td><td>4.8</td><td>4.1</td><td>2.5</td><td>4.4</td><td>5.6</td></tr>
+<tr><td>knees, elbows</td><td>4.3</td><td>2.6</td><td>4.8</td><td>6.9</td><td>5.2</td><td>3.1</td><td>5.9</td><td>7.9</td></tr>
+<tr><td>ankles, wrists</td><td>6.0</td><td>3.5</td><td>6.7</td><td>10.0</td><td>7.0</td><td>4.3</td><td>8.5</td><td>11.6</td></tr>
+<tr><td>feet, hands</td><td>6.7</td><td>4.0</td><td>8.1</td><td>12.2</td><td>7.9</td><td>5.0</td><td>10.0</td><td>13.8</td></tr>
 </tbody>
 </table>
 
@@ -305,15 +307,17 @@ Figure 4 (`outputs/gap_limits/gap-limits.png`) plots the error against gap lengt
 
 The longest gap whose error stays within the jitter is:
 
-- 3 frames for the head in ordinary movement, and 2 in active movement;
+- 2 frames for the head in ordinary movement, and 3 in active movement;
 - 2 frames for the trunk in ordinary movement, and 1 in active movement;
 - 1 frame for everything else.
 
-Over 2 frames, the fill error stays below the jitter line for the head, and for the trunk in ordinary movement. It is 9% over it for the trunk in active movement (0.4cm), 9–24% over for the knees, elbows, ankles, and wrists, and 21–31% over for the feet and hands, with the higher end of each range in active movement.
+The head's and the trunk's limits sit close to the jitter line, so a small change to the sample moves them by a frame: each of this paper's revisions changed some frames' movement labels (Revisions), and each moved the head's limits.
 
-A cubic fill is no better than a linear one: its limits are the same, or one frame shorter for the head and the trunk in ordinary movement.
+Over 2 frames, the fill error stays below the jitter line for the head, and for the trunk in ordinary movement. It is 5% over it for the trunk in active movement (0.2cm), 10–21% over for the knees, elbows, ankles, and wrists, and 21–28% over for the feet and hands, with the higher end of each range in active movement.
 
-The chosen limit is 2 frames, filled linearly, for every body part. For most body parts the extra error over the jitter line is small, and only the feet and hands, and the ankles and wrists in active movement, reach about a quarter over it or more, which was judged acceptable for the gain of joining runs that smoothing could not otherwise reach.
+A cubic fill is no better than a linear one: its limits are the same, or one frame shorter for the head in active movement and the trunk in ordinary movement.
+
+The chosen limit is 2 frames, filled linearly, for every body part. For most body parts the extra error over the jitter line is small, and only the feet and hands, and the ankles and wrists in active movement, reach a fifth over it or more, which was judged acceptable for the gain of joining runs that smoothing could not otherwise reach.
 
 In the final method, filling adds back 0.11% of joints over all frames, 0.18% in close frames, and 0.28% in engagement close frames. The glitch step drops fewer than that (0.01%, 0.11%, and 0.22%), so most filled joints close holes that were already in SkillCorner's data or that dropping collapsed frames left, rather than holes left by dropped glitches.
 
@@ -377,16 +381,16 @@ Savitzky–Golay windows of 5, 7, 9, and 11 frames were compared, all of degree 
 <tr><th>ordinary</th><th>active</th><th>close</th><th>engagement close</th><th>engagement close</th><th>long limb bones</th><th>foot bones</th><th>passes over 15m/s (% of 1,012)</th><th>shots under 8m/s (of 21)</th></tr>
 </thead>
 <tbody>
-<tr><td>raw</td><td>86.7</td><td>104.6</td><td>151.8</td><td>161.0</td><td>145.0</td><td>32.2</td><td>121</td><td>8.3</td><td>0</td></tr>
-<tr><td>smoothing alone, 5 frames</td><td>33.7</td><td>40.0</td><td>57.3</td><td>60.9</td><td>76.8</td><td>30.5</td><td>97</td><td>1.1</td><td>1</td></tr>
+<tr><td>raw</td><td>86.7</td><td>104.5</td><td>151.8</td><td>161.0</td><td>145.0</td><td>32.2</td><td>121</td><td>8.3</td><td>0</td></tr>
+<tr><td>smoothing alone, 5 frames</td><td>33.7</td><td>39.8</td><td>57.3</td><td>60.9</td><td>76.8</td><td>30.5</td><td>97</td><td>1.1</td><td>1</td></tr>
 <tr><td>smoothing alone, 7 frames</td><td>20.5</td><td>24.0</td><td>33.1</td><td>36.3</td><td>48.5</td><td>29.4</td><td>83</td><td>0.1</td><td>5</td></tr>
 <tr><td>smoothing alone, 9 frames</td><td>15.6</td><td>17.1</td><td>23.1</td><td>26.2</td><td>34.5</td><td>29.0</td><td>75</td><td>0.0</td><td>8</td></tr>
 <tr><td>smoothing alone, 11 frames</td><td>12.8</td><td>13.5</td><td>17.6</td><td>19.1</td><td>28.1</td><td>29.8</td><td>70</td><td>0.0</td><td>11</td></tr>
-<tr><td>5 frames, drop and fill</td><td>33.7</td><td>39.9</td><td>57.0</td><td>60.2</td><td>78.1</td><td>30.5</td><td>98</td><td>1.1</td><td>1</td></tr>
+<tr><td>5 frames, drop and fill</td><td>33.7</td><td>39.8</td><td>57.0</td><td>60.2</td><td>78.1</td><td>30.5</td><td>98</td><td>1.1</td><td>1</td></tr>
 <tr><td>5 frames, drop and fill, fit after smoothing</td><td>34.4</td><td>41.2</td><td>61.1</td><td>68.0</td><td>78.1</td><td>30.5*</td><td>98*</td><td>2.0</td><td>2</td></tr>
 <tr><td><b>5 frames, drop and fill, fit before smoothing (chosen)</b></td><td><b>31.3</b></td><td><b>37.3</b></td><td><b>51.0</b></td><td><b>57.1</b></td><td><b>70.6</b></td><td><b>14.8</b></td><td><b>33</b></td><td><b>1.4</b></td><td><b>2</b></td></tr>
-<tr><td>5 frames, drop and fill, fit before smoothing, lengths from first 10s</td><td>31.3</td><td>37.4</td><td>51.0</td><td>56.5</td><td>70.6</td><td>15.4</td><td>33</td><td>1.3</td><td>2</td></tr>
-<tr><td>7 frames, drop and fill, fit before smoothing</td><td>19.3</td><td>22.7</td><td>29.5</td><td>33.6</td><td>41.4</td><td>16.3</td><td>35</td><td>0.1</td><td>7</td></tr>
+<tr><td>5 frames, drop and fill, fit before smoothing, lengths from first 10s</td><td>31.4</td><td>37.4</td><td>51.0</td><td>56.5</td><td>70.6</td><td>15.4</td><td>33</td><td>1.3</td><td>2</td></tr>
+<tr><td>7 frames, drop and fill, fit before smoothing</td><td>19.3</td><td>22.6</td><td>29.5</td><td>33.6</td><td>41.4</td><td>16.3</td><td>35</td><td>0.1</td><td>7</td></tr>
 <tr><td>9 frames, drop and fill, fit before smoothing</td><td>14.9</td><td>16.3</td><td>20.9</td><td>24.3</td><td>28.8</td><td>18.5</td><td>35</td><td>0.0</td><td>10</td></tr>
 </tbody>
 </table>
@@ -429,7 +433,7 @@ Cleaning a whole match this way took 93s for Match A's 32 players and 1.54 milli
 <tbody>
 <tr><td>all</td><td>12.6</td><td>95.4</td><td>7.2</td><td>34.4</td><td>11.7</td><td>95.6</td><td>6.8</td><td>38.6</td></tr>
 <tr><td>ordinary</td><td>11.8</td><td>86.7</td><td>6.9</td><td>31.3</td><td>10.9</td><td>87.3</td><td>6.4</td><td>34.7</td></tr>
-<tr><td>active</td><td>14.3</td><td>104.6</td><td>7.9</td><td>37.3</td><td>13.6</td><td>104.4</td><td>7.7</td><td>42.9</td></tr>
+<tr><td>active</td><td>14.3</td><td>104.5</td><td>7.9</td><td>37.3</td><td>13.6</td><td>104.3</td><td>7.6</td><td>43.0</td></tr>
 <tr><td>on the ball</td><td>17.6</td><td>102.4</td><td>9.9</td><td>38.6</td><td>16.0</td><td>98.2</td><td>9.1</td><td>40.6</td></tr>
 <tr><td>close</td><td>20.9</td><td>151.8</td><td>10.4</td><td>51.0</td><td>19.9</td><td>147.3</td><td>10.3</td><td>68.8</td></tr>
 <tr><td>engagement close</td><td>27.0</td><td>161.0</td><td>14.0</td><td>57.1</td><td>25.3</td><td>145.0</td><td>13.0</td><td>70.6</td></tr>
@@ -446,8 +450,8 @@ Cleaning a whole match this way took 93s for Match A's 32 players and 1.54 milli
 </thead>
 <tbody>
 <tr><td>all</td><td>6.8</td><td>32.2</td><td>0.6</td><td>14.8</td><td>8.5</td><td>121</td><td>0.9</td><td>33.2</td></tr>
-<tr><td>ordinary</td><td>6.6</td><td>27.1</td><td>0.5</td><td>12.0</td><td>8.0</td><td>91.6</td><td>0.9</td><td>29.4</td></tr>
-<tr><td>active</td><td>7.3</td><td>34.4</td><td>0.7</td><td>17.4</td><td>9.6</td><td>143</td><td>1.1</td><td>36.4</td></tr>
+<tr><td>ordinary</td><td>6.6</td><td>27.0</td><td>0.5</td><td>12.0</td><td>8.0</td><td>91.9</td><td>0.9</td><td>29.4</td></tr>
+<tr><td>active</td><td>7.3</td><td>34.6</td><td>0.7</td><td>17.4</td><td>9.6</td><td>143</td><td>1.0</td><td>36.4</td></tr>
 <tr><td>on the ball</td><td>8.0</td><td>28.0</td><td>0.9</td><td>17.3</td><td>10.6</td><td>95.4</td><td>1.5</td><td>32.1</td></tr>
 <tr><td>close</td><td>8.9</td><td>63.7</td><td>1.2</td><td>33.6</td><td>13.3</td><td>399</td><td>1.8</td><td>54.1</td></tr>
 <tr><td>engagement close</td><td>10.9</td><td>66.2</td><td>2.0</td><td>36.7</td><td>17.6</td><td>416</td><td>3.1</td><td>59.4</td></tr>
@@ -468,7 +472,7 @@ What the clean-up does:
 
 | Measure, with raw pose data in brackets | Match A | Match B |
 | ---------------------------------------------------- | ------------------ | ------------------ |
-| limb zigzag, ordinary, 99th percentile | 30.4cm (83.1) | 32.1cm (89.3) |
+| limb zigzag, ordinary, 99th percentile | 30.4cm (83.2) | 32.1cm (89.4) |
 | limb zigzag, engagement close, 99th percentile | 57.6cm (169.4) | 55.1cm (158.8) |
 | thighs, shins, upper arms, 99th percentile | 14.7% (34.2) | 14.9% (30.3) |
 | foot bones, 99th percentile | 33.4% (123.4) | 33.0% (119.8) |
@@ -501,7 +505,7 @@ Every source tested, from 10 random seconds to the whole match, lands within abo
 - **It is hard to pick the shots that make a fair test.** Only 21 of 52 footed shots pass the kicking-foot classifier, which leaves out shots struck on the run, where both feet move fast, so the shots tested are the cleaner and more stationary kicks. The classifier can also keep a shot whose speed signal comes from a noise spike rather than the kick.
 - **Errors at close range are reduced but not removed.** The glitch threshold that spares the shots drops only 0.11% of joints in close frames, so most of the large movements found there stay in the data, and smoothing spreads each one over a few frames instead of removing it. Close frames therefore still have a 99th-percentile limb zigzag of 51cm after cleaning, against 31cm in ordinary frames.
 - **The sample only covers outfield players in open play in two matches.** Goalkeepers and set pieces are left out, and players on the ground or at the edge of the camera's view are rare in it, so movement such as a goalkeeper's dive or a sliding tackle is not in the normal range and could be dropped as a glitch. The normal range and the active thresholds are also percentiles of these two matches' broadcasts, and would shift with another competition's camera and production.
-- **Ordinary movement is identified before anything has been cleaned.** Judging a clean-up needs frames known to hold ordinary movement, but identifying them needs movement data that is already clean. The labels here come from tracking, which is separate from pose so pose errors cannot set them, but tracking is not cleaned either, and acceleration and turn rate, as differences of positions, amplify its errors: the largest accelerations in the tracking, up to 24m/s², are beyond what players do. Noise raises a frame's measured acceleration more often than it lowers it, so it would tend to move ordinary frames into the active set rather than the reverse. That was not checked against the video.
+- **Ordinary movement is identified before anything has been cleaned.** Judging a clean-up needs frames known to hold ordinary movement, but identifying them needs movement data that is already clean. The labels here come from tracking, which is separate from pose so pose errors cannot set them, but tracking is not cleaned either, and acceleration and turn rate, as differences of positions, amplify its errors: the largest accelerations in the tracking, up to 34m/s², are beyond what players do. Noise raises a frame's measured acceleration more often than it lowers it, so it would tend to move ordinary frames into the active set rather than the reverse. That was not checked against the video.
 
 ## 6. Implications
 
@@ -576,7 +580,7 @@ main
   for each match:
     samples.sample_windows(match, 200, seed=0)          # windows wholly in open play
     samples.window_poses(windows)                       # each outfield player's pose per window
-    samples.tracking_motion(tracking) -> nearest_player # speed, acceleration, turn rate, nearest_m
+    with_movement(detected tracking) -> nearest_player  # speed, acceleration, turn rate, nearest_m
   active thresholds = 80th percentiles over the sample's player-frames
   samples.movement_labels(items, motion, thresholds)    # masks per window
   samples.save_sample(...)                              # general_sample.npz / .parquet
@@ -593,11 +597,11 @@ windows       = 200 non-overlapping draws, rng seeded with [0, match_id]
                 -> pose_first = pose_frame(start), pose_last = pose_first + 74
 pose          = skillcorner.pose filtered to (match_id, period, frame in window), player not a goalkeeper
                 (skillcorner.match_players player_role_acronym == "GK"), one PlayerPose per player per window
-motion        = tracking (detected only):
-                speed, acceleration = Δspeed over frames t±1 / 0.2s, turn_rate = Δheading / 0.2s
-                (null below 1m/s); nearest_m = min distance to another detected player, same frame
+motion        = goalside's with_movement(tracking rows where is_detected):
+                speed, acceleration, turn_rate (null below 1m/s), taken as |turn_rate| in °/s;
+                nearest_m = min distance to another detected player, same frame
 labels        = join on (match_id, period, player_id, tracking frame = tracking_frame(pose frame) = (2 × pose frame) // 5):
-                active   = |acceleration| > 1.29 or turn_rate > 34.4
+                active   = |acceleration| > 1.30 or |turn_rate| > 34.9
                 ordinary = acceleration known and not active
                 on_ball  = possession_player_id (skillcorner.pose_frames) == player_id
                 close    = nearest_m < 1
@@ -694,7 +698,7 @@ It needs paper 003's first stage, for the ordinary-movement source, and takes ab
 ```
 for each match, for each player, read one player at a time:
     poses  = goalside's player_poses(skillcorner.pose rows for the player)
-    speed  = tracking speed at the tracking frame each pose frame falls in, tracking_frame(pose frame)
+    speed  = with_movement's speed (detected rows) at the tracking frame each pose frame falls in, tracking_frame(pose frame)
              (detected positions either side)
     marks  = speed0-1, speed0-2, speed2-4: speed in [low, high);  ordinary: the defender's 25 frames
              before the physical start of each of paper 003's engagements with pose
@@ -809,3 +813,12 @@ kick_speed_table, per method and kick:
 - Table 6 and the gap limits that follow it. The limits for a linear fill change by one frame for the head and the trunk: the stretches are typed by the label at their centre frame, so a different 1,500 are drawn for each movement type, and the fill errors that decide those limits sit close to the jitter line. The chosen limit of 2 frames for every body part is unchanged.
 
 The normal range (Table 4), the glitch thresholds, the shot selection, the kick results, the active thresholds as printed (1.29m/s² and 34.4°/s), the whole-sample and on-the-ball figures, and every chosen setting are unchanged.
+
+**2026-12-01.** The analysis scripts now take tracking speed, acceleration, and turn rate from `goalside`'s `with_movement` function, given detected positions only, where they had computed them through functions of their own. Speed is the same on every frame. Acceleration had been the change in speed between the frames either side, and turn rate the change in heading between them with both above 1m/s; `with_movement` takes both from the second difference over two frames either side, and needs 1m/s only at the frame itself. The two versions of acceleration differ by a median of 0.005m/s² over both matches' detected tracking. Every number that depends on them was recomputed:
+
+- the active thresholds, from 1.29 to 1.30m/s² and from 34.4 to 34.9°/s;
+- the counts of ordinary and active frames (Tables 1a and 3), which move by at most 151 per match, and the clean stretches, and the ordinary and active figures in Tables 1a, 9, 11a, 11b, and 12, which move by at most 0.2 in the last digit shown;
+- Table 6 and the gap limits, where the head's limits for a linear fill return to those first published, 2 frames in ordinary movement and 3 in active;
+- the largest acceleration in the tracking, from 24 to 34m/s², in the definitions and the limitations.
+
+Section 3.3 also says that the head's and the trunk's limits move by a frame when the sample changes slightly. The close and on-the-ball sets, the bone sources in Table 8 as printed, the normal range, the glitch thresholds, the kick results, and every chosen setting are unchanged.

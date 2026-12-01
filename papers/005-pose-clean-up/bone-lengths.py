@@ -30,11 +30,12 @@ import numpy as np
 import polars as pl
 
 from goalside.skillcorner.clean import BoneSource, player_poses
+from goalside.skillcorner.movement import with_movement
 from goalside.skillcorner.pose import scan_pose
 from goalside.skillcorner.tracking import scan_tracking
 
 from comparison import bone_source_summary, bone_source_table
-from samples import MATCH_IDS, ordinary_frames, speed_at_pose_frames, tracking_speed
+from samples import MATCH_IDS, ordinary_frames, speed_at_pose_frames
 
 OUT = Path(__file__).parent / "outputs"
 SPEED_BANDS = {"speed0-1": (0.0, 1.0), "speed0-2": (0.0, 2.0), "speed2-4": (2.0, 4.0)}
@@ -50,8 +51,8 @@ def main() -> None:
     ordinary = ordinary_frames()
     parts = []
     for match_id in MATCH_IDS:
-        speeds = tracking_speed(scan_tracking().filter(pl.col("match_id") == match_id)
-                                .select("match_id", "period", "player_id", "frame", "x", "y", "is_detected").collect())
+        speeds = with_movement(scan_tracking().filter((pl.col("match_id") == match_id) & pl.col("is_detected"))
+                               .select("match_id", "period", "player_id", "frame", "x", "y", "is_detected").collect())
         players = (scan_pose().filter(pl.col("match_id") == match_id).select("player_id").unique().collect()
                    ["player_id"].sort().to_list())
         for n, player_id in enumerate(players):

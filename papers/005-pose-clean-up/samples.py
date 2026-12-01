@@ -16,7 +16,6 @@ Open play is every tracking frame inside a phase of play whose in-possession typ
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypeVar
 
 import numpy as np
 import polars as pl
@@ -34,33 +33,17 @@ from goalside.skillcorner.skeleton import JOINTS
 
 from comparison import FEET, Kick
 
-Frame = TypeVar("Frame", pl.DataFrame, pl.LazyFrame)
 
 MATCH_IDS = (1925299, 1996435)  # Match A and Match B, the two matches with full body pose
 KEYS = ("match_id", "period", "player_id")
 CLOSE_M = 1.0
 ACTIVE_QUANTILE = 0.8  # active movement: above the 80th percentile of |acceleration| or turn rate
-TURN_MIN_SPEED = 1.0  # below this speed (m/s) a player's heading is too unstable for a turn rate
 LABELS = ("ordinary", "active", "on_ball", "close")
 
 PAPER_003 = Path(__file__).resolve().parent.parent / "003-engagement-pose-checks" / "outputs"
 
 
 # --- tracking -------------------------------------------------------------------------
-
-
-def tracking_speed(tracking: Frame) -> Frame:
-    """Add each player's `speed` (m/s) from the detected positions one tracking frame either side."""
-    keys = list(KEYS)
-
-    def shifted(column: str, n: int) -> pl.Expr:
-        return pl.col(column).shift(n).over(keys)
-
-    valid = ((shifted("frame", -1) - shifted("frame", 1)) == 2) & pl.col("is_detected") \
-        & shifted("is_detected", 1) & shifted("is_detected", -1)
-    speed = ((shifted("x", -1) - shifted("x", 1)) ** 2 + (shifted("y", -1) - shifted("y", 1)) ** 2).sqrt() \
-        * TRACKING_FPS / 2
-    return tracking.sort(*keys, "frame").with_columns(speed=pl.when(valid).then(speed))
 
 
 def speed_at_pose_frames(pose: PlayerPose, speeds: pl.DataFrame) -> np.ndarray:
@@ -71,35 +54,6 @@ def speed_at_pose_frames(pose: PlayerPose, speeds: pl.DataFrame) -> np.ndarray:
     return (frames.with_columns(pl.all().cast(pl.Int64)).join(right, on=[*KEYS, "frame"], how="left",
                                                               maintain_order="left")
             ["speed"].fill_null(np.nan).to_numpy().astype(float))
-
-
-def tracking_motion(tracking: Frame) -> Frame:
-    """Add `speed` (m/s), `acceleration` (m/s²) and `turn_rate` (°/s) at each tracking frame.
-
-    Velocity is the central difference over the detected frames either side. Acceleration
-    is the change in speed, and turn rate the change in heading, between the frames either
-    side, over the 0.2s between them. Turn rate is null where either side's speed is below
-    `TURN_MIN_SPEED`, and every value is null where a neighbour is missing or extrapolated.
-    """
-    keys = list(KEYS)
-    step = 2 / TRACKING_FPS
-
-    def shifted(column: str, n: int) -> pl.Expr:
-        return pl.col(column).shift(n).over(keys)
-
-    valid = ((shifted("frame", -1) - shifted("frame", 1)) == 2) & pl.col("is_detected") \
-        & shifted("is_detected", 1) & shifted("is_detected", -1)
-    out = tracking.sort(*keys, "frame").with_columns(
-        vx=pl.when(valid).then((shifted("x", -1) - shifted("x", 1)) / step),
-        vy=pl.when(valid).then((shifted("y", -1) - shifted("y", 1)) / step),
-    ).with_columns(speed=(pl.col("vx") ** 2 + pl.col("vy") ** 2).sqrt(), heading=pl.arctan2("vy", "vx"))
-    turn = (shifted("heading", -1) - shifted("heading", 1) + np.pi) % (2 * np.pi) - np.pi
-    steady = (shifted("speed", -1) >= TURN_MIN_SPEED) & (shifted("speed", 1) >= TURN_MIN_SPEED)
-    gap_ok = (shifted("frame", -1) - shifted("frame", 1)) == 2
-    return out.with_columns(
-        acceleration=pl.when(gap_ok).then((shifted("speed", -1) - shifted("speed", 1)) / step),
-        turn_rate=pl.when(gap_ok & steady).then(turn.abs().degrees() / step),
-    ).drop("vx", "vy", "heading")
 
 
 def nearest_player(tracking: pl.DataFrame) -> pl.DataFrame:
@@ -197,8 +151,8 @@ def window_poses(windows: pl.DataFrame) -> list[WindowPose]:
 
 
 def active_thresholds(motion: pl.DataFrame, quantile: float = ACTIVE_QUANTILE) -> tuple[float, float]:
-    """The |acceleration| (m/s²) and turn rate (°/s) above which movement counts as active."""
-    return float(motion["acceleration"].abs().quantile(quantile)), float(motion["turn_rate"].quantile(quantile))
+    """The |acceleration| (m/s²) and |turn rate| (°/s, `turn_deg_s`) above which movement counts as active."""
+    return float(motion["acceleration"].abs().quantile(quantile)), float(motion["turn_deg_s"].quantile(quantile))
 
 
 def movement_labels(items: list[WindowPose], motion: pl.DataFrame,
@@ -209,7 +163,8 @@ def movement_labels(items: list[WindowPose], motion: pl.DataFrame,
     leave out frames tracking cannot label, so they need not add up to `all`.
 
     Args:
-        motion: `tracking_motion` output with `nearest_player`'s `nearest_m`.
+        motion: `goalside`'s `with_movement` output on detected tracking rows, with `turn_deg_s`
+            (|turn rate| in °/s) and `nearest_player`'s `nearest_m`.
         thresholds: from `active_thresholds`.
     """
     acceleration_limit, turn_limit = thresholds
@@ -217,13 +172,13 @@ def movement_labels(items: list[WindowPose], motion: pl.DataFrame,
                                     "player_id": item.pose.player_id, "pose_frame": item.pose.frames})
                       for i, item in enumerate(items)]).with_columns(
         frame=tracking_frame(pl.col("pose_frame"))).with_columns(pl.all().cast(pl.Int64))
-    labels = motion.select(*(pl.col(k).cast(pl.Int64) for k in (*KEYS, "frame")), "acceleration", "turn_rate",
+    labels = motion.select(*(pl.col(k).cast(pl.Int64) for k in (*KEYS, "frame")), "acceleration", "turn_deg_s",
                            "nearest_m")
     possession = scan_pose_frames().select(pl.col("match_id").cast(pl.Int64), pl.col("period").cast(pl.Int64),
                                            pl.col("frame").cast(pl.Int64).alias("pose_frame"),
                                            "possession_player_id").collect()
     known = pl.col("acceleration").is_not_null()
-    active = (pl.col("acceleration").abs() > acceleration_limit) | (pl.col("turn_rate").fill_null(0) > turn_limit)
+    active = (pl.col("acceleration").abs() > acceleration_limit) | (pl.col("turn_deg_s").fill_null(0) > turn_limit)
     labelled = (rows.join(labels, on=[*KEYS, "frame"], how="left")
                 .join(possession, on=["match_id", "period", "pose_frame"], how="left")
                 .sort("i", "pose_frame")

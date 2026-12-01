@@ -23,11 +23,12 @@ import numpy as np
 import polars as pl
 
 from goalside.skillcorner.frames import tracking_frame
+from goalside.skillcorner.movement import with_movement
 from goalside.skillcorner.tracking import scan_tracking
 
 from samples import (
     MATCH_IDS, load_sample, movement_labels, nearest_player, sample_windows, save_sample,
-    tracking_motion, window_poses,
+    window_poses,
 )
 
 OUT = Path(__file__).parent / "outputs"
@@ -45,7 +46,9 @@ def main() -> None:
         items += window_poses(windows)
         tracking = (scan_tracking().filter(pl.col("match_id") == match_id)
                     .select("match_id", "period", "player_id", "frame", "x", "y", "is_detected").collect())
-        motion_parts.append(nearest_player(tracking_motion(tracking)))
+        # goalside's speed, acceleration and turn rate, from detected positions only
+        motion = with_movement(tracking.filter(pl.col("is_detected")))
+        motion_parts.append(nearest_player(motion.with_columns(turn_deg_s=pl.col("turn_rate").abs().degrees())))
     motion = pl.concat(motion_parts)
 
     # the active thresholds over the sample's own player-frames
@@ -55,7 +58,7 @@ def main() -> None:
     in_sample = motion.with_columns(pl.col("match_id", "period", "player_id", "frame").cast(pl.Int64)).join(
         keys.with_columns(pl.all().cast(pl.Int64)), on=["match_id", "period", "player_id", "frame"], how="semi")
     thresholds = (float(in_sample["acceleration"].abs().quantile(QUANTILE)),
-                  float(in_sample["turn_rate"].quantile(QUANTILE)))
+                  float(in_sample["turn_deg_s"].quantile(QUANTILE)))
     labels = movement_labels(items, motion, thresholds)
     save_sample(items, labels, OUT / "general_sample.npz")
     items, labels = load_sample(OUT / "general_sample.npz")  # counted as later scripts read it
