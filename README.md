@@ -10,11 +10,12 @@ Blog-papers on football providers' open data. Each paper answers a question by m
 | 004 | [Event moments](papers/004-event-moments/event-moments-ai.md) | Where the start and end frames of SkillCorner's player possessions fall against the ball and the player, in time and on the pitch, and which frame to take as the moment of a pass | 0.1.0 | `skillcorner.dynamic_events`, `phases_of_play`, `tracking`, `tracking_frames`, `pose`, `pose_frames`, each v1 |
 | 005 | [Pose clean-up](papers/005-pose-clean-up/pose-clean-up-ai.md) | Which order and settings of dropping glitches, filling gaps, fitting bone lengths and smoothing best clean SkillCorner's body pose, judged on zigzag, bone lengths and kick speeds | 0.2.0 | `skillcorner.pose`, `pose_frames`, `tracking`, `dynamic_events`, `phases_of_play`, `match_players`, each v1 |
 | 006 | [Engagement phases](papers/006-engagement-phases/engagement-phases-ai.md) | How a defender's on-ball engagement with the player on the ball splits into an approach, a hold, and a challenge, what kinds of each there are, and whether centre-backs, full-backs, and other players differ | 0.2.0 | `skillcorner.pose`, `pose_frames`, `tracking`, `dynamic_events`, `match_players`, each v1 |
+| 007 | [Challenge locations](papers/007-challenge-locations/challenge-locations-ai.md) | Where defenders meet ball-carriers, on the pitch and against their team's block, and how that varies by the type of approach and whether the defender makes a challenge | 0.2.0 | `skillcorner.tracking`, `pose_frames`, `dynamic_events`, `match_players`, each v1 |
 | 008 | [Shots on target](papers/008-shots-on-target/shots-on-target-ai.md) | Which goalkeepers hold on to more shots than expected, from a model of what happens to a shot on target, and what shot speed and the foot used add to it | 0.3.0 | `statsbomb.matches`, `events`, `related_events`, `shot_freeze_frames`, each v1 |
 
 ## Reproducing a paper
 
-The papers need Python 3.12, [uv](https://docs.astral.sh/uv/), and a clone of `get-goalside-code`, the repository of the `goalside` package, in the same parent folder as this repository, since `pyproject.toml` installs `goalside` from `../get-goalside-code`. Clone both, with `goalside` at the version the paper names. Papers 001 to 004 name v0.1.0, papers 005 and 006 name v0.2.0, which adds the pose clean-up module to v0.1.0 without changing any table, and paper 008 names v0.3.0, which adds StatsBomb's open data:
+The papers need Python 3.12, [uv](https://docs.astral.sh/uv/), and a clone of `get-goalside-code`, the repository of the `goalside` package, in the same parent folder as this repository, since `pyproject.toml` installs `goalside` from `../get-goalside-code`. Clone both, with `goalside` at the version the paper names. Papers 001 to 004 name v0.1.0, papers 005 to 007 name v0.2.0, which adds the pose clean-up module to v0.1.0 without changing any table, and paper 008 names v0.3.0, which adds StatsBomb's open data:
 
 ```bash
 git clone --branch v0.3.0 https://github.com/mrkthmpsn/get-goalside-code.git
@@ -23,7 +24,7 @@ cd get-goalside-papers
 uv sync
 ```
 
-Papers 001 to 006 use SkillCorner's two matches with full body pose, 1925299 and 1996435, and paper 002 also uses the tracking of all 20 matches in SkillCorner's open data. Load the two matches' tables into goalside's data directory, which is `data/` under the working directory unless `GOALSIDE_DATA_DIR` names another:
+Papers 001 to 007 use SkillCorner's two matches with full body pose, 1925299 and 1996435, and paper 002 also uses the tracking of all 20 matches in SkillCorner's open data. Load the two matches' tables into goalside's data directory, which is `data/` under the working directory unless `GOALSIDE_DATA_DIR` names another:
 
 ```python
 from goalside.skillcorner.dynamic_events import convert_dynamic_events, download_dynamic_events
@@ -45,10 +46,10 @@ for match_id in (1925299, 1996435):
     convert_pose(match_id)
 ```
 
-The two pose archives are about 600MB each, and converting each takes about 4.5 minutes. Each paper's appendix then gives the command for each of its scripts, which write their results to `outputs/` in the paper's folder. Paper 005 also reads paper 003's first-stage outputs, so `papers/003-engagement-pose-checks/engagement-windows.py` runs before it. Paper 006 reads paper 005's bone lengths, so `papers/005-pose-clean-up/bone-lengths.py` runs before it.
+The two pose archives are about 600MB each, and converting each takes about 4.5 minutes. Each paper's appendix then gives the command for each of its scripts, which write their results to `outputs/` in the paper's folder. Paper 005 also reads paper 003's first-stage outputs, so `papers/003-engagement-pose-checks/engagement-windows.py` runs before it. Paper 006 reads paper 005's bone lengths, so `papers/005-pose-clean-up/bone-lengths.py` runs before it. Paper 007 reads paper 006's encounters, so `papers/006-engagement-phases/phases.py` runs before it.
 
 Paper 008 uses StatsBomb's open data instead. Its `load_data.py` downloads and converts the 2,844 matches it needs, about 0.8GB to download and 1GB of converted tables, and runs before its other scripts.
 
 ## Credit and licence
 
-Papers 001 to 006 are drawn from [SkillCorner's open data](https://github.com/SkillCorner/opendata), which must be credited in anything published from it. Paper 008 is drawn from [StatsBomb's open data](https://github.com/hudl/open-data), whose user agreement asks for StatsBomb's name and logo on published analysis, and doesn't allow the data or analysis made from it to be used commercially. The papers and their code are released under the MIT licence, in [LICENSE](LICENSE).
+Papers 001 to 007 are drawn from [SkillCorner's open data](https://github.com/SkillCorner/opendata), which must be credited in anything published from it. Paper 008 is drawn from [StatsBomb's open data](https://github.com/hudl/open-data), whose user agreement asks for StatsBomb's name and logo on published analysis, and doesn't allow the data or analysis made from it to be used commercially. The papers and their code are released under the MIT licence, in [LICENSE](LICENSE).
