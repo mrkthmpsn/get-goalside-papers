@@ -25,8 +25,7 @@ import numpy as np
 import polars as pl
 
 from block import ALONG, ROLE_UNITS, outside_outline, place, scaled, units_by_position, units_by_role
-from goalside.skillcorner.dynamic_events import scan_dynamic_events
-from locations import KEYS, MATCH_IDS
+from locations import KEYS
 
 OUT = Path(__file__).parent / "outputs"
 #: Each definition's units, lines, and sides, in `block.place`'s terms.
@@ -36,23 +35,13 @@ DEFINITIONS = {"halfway": ("position", "pair", "pair"),
                "groups by position": ("position", "deepest", "box")}
 
 
-def usual_roles() -> dict[tuple[int, int], str]:
-    """Each player's most common `player_position` per match in the Dynamic Events data, for substitutes."""
-    rows = (scan_dynamic_events().filter(pl.col("match_id").is_in(MATCH_IDS))
-            .select(pl.col("match_id").cast(pl.Int64), pl.col("player_id").cast(pl.Int64),
-                    pl.col("player_position").cast(pl.String))
-            .drop_nulls().collect()
-            .group_by("match_id", "player_id").agg(pl.col("player_position").mode().first()))
-    return {(m, p): r for m, p, r in rows.iter_rows()}
-
-
 def outfield_sets(team: pl.DataFrame) -> dict[tuple, tuple[np.ndarray, list[str], np.ndarray]]:
-    """Per encounter, the outfield players' (x, y), listed roles (substitutes by their usual role) and IDs."""
-    usual = usual_roles()
-    team = team.filter(pl.col("role") != "GK").with_columns(
-        pl.struct("match_id", "player_id", "role").map_elements(
-            lambda r: r["role"] if r["role"] in ROLE_UNITS else usual.get((r["match_id"], r["player_id"]), r["role"]),
-            return_dtype=pl.String).alias("role"))
+    """Per encounter, the outfield players' (x, y), listed roles, and IDs.
+
+    The roles are `skillcorner.match_players`' `player_role_acronym`. A substitute who came on is
+    listed with the role they played, so no tracked player is listed as `SUB`.
+    """
+    team = team.filter(pl.col("role") != "GK")
     return {key: (g.select("x", "y").to_numpy(), g["role"].to_list(), g["player_id"].to_numpy())
             for key, g in team.group_by(KEYS, maintain_order=True)}
 

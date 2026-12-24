@@ -19,7 +19,7 @@ import polars as pl
 from goalside.skillcorner.constants import POSE_FPS
 from goalside.skillcorner.dynamic_events import scan_dynamic_events
 from goalside.skillcorner.event_types import EventType
-from goalside.skillcorner.frames import pose_frame, tracking_frame
+from goalside.skillcorner.frames import CoordinateColumns, pose_frame, to_pitch_frame, tracking_frame
 from goalside.skillcorner.match import scan_match_players
 from goalside.skillcorner.pose import scan_pose_frames
 from goalside.skillcorner.tracking import scan_tracking
@@ -28,8 +28,6 @@ from goalside.skillcorner.tracking import scan_tracking
 PAPER_006 = Path(os.environ.get("PAPER_006_OUTPUTS",
                                 Path(__file__).resolve().parents[1] / "006-engagement-phases" / "outputs"))
 MATCH_IDS = (1925299, 1996435)
-#: `attacking_side` for a team attacking towards negative x (`goalside` 0.2.0 has no vocabulary for it).
-RIGHT_TO_LEFT = "right_to_left"
 KEYS = ["match_id", "event_id", "spell"]
 
 
@@ -57,14 +55,14 @@ def encounters(path: Path = PAPER_006 / "phases.parquet") -> pl.DataFrame:
             .drop("frame_start", "frame_physical_start"))
 
 
-def turned(x: pl.Expr, y: pl.Expr, side: pl.Expr) -> list[pl.Expr]:
-    """`x` and `y` turned so the defending team's own goal is on the left, given its `attacking_side`.
+def turned(frame: pl.DataFrame, x: str, y: str) -> pl.DataFrame:
+    """`frame` with columns `x` and `y` turned so the defending team's own goal is on the left.
 
-    A team attacking right to left defends the goal at +x, so both coordinates are negated: a
-    half turn, which keeps the players' left and right.
+    A team attacking right to left defends the goal at +x, so on rows whose `attacking_side` is
+    `right_to_left` both coordinates are negated: a half turn, which keeps the players' left and
+    right. That is the operation `goalside`'s `to_pitch_frame` performs, so it is used here.
     """
-    flip = pl.when(side == RIGHT_TO_LEFT).then(-1.0).otherwise(1.0)
-    return [x * flip, y * flip]
+    return to_pitch_frame(frame, CoordinateColumns(x=(x,), y=(y,)))
 
 
 def players(match_ids: tuple[int, ...] = MATCH_IDS) -> pl.DataFrame:
@@ -104,7 +102,7 @@ def locate(enc: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     team = (frame_keys.join(track, left_on=["match_id", "period", "tracking_frame"],
                             right_on=["match_id", "period", "frame"])
             .filter(pl.col("player_team_id") == pl.col("team_id"))
-            .with_columns(*(e.alias(c) for e, c in zip(turned(pl.col("x"), pl.col("y"), pl.col("attacking_side")), "xy")))
+            .pipe(turned, "x", "y")
             .select(*KEYS, "player_id", "x", "y", "is_detected", "role", "role_group"))
 
     def person(id_column: str, prefix: str) -> pl.DataFrame:
@@ -112,8 +110,7 @@ def locate(enc: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
                  .join(track.select("match_id", "period", "frame", "player_id", "x", "y", "is_detected"),
                        left_on=["match_id", "period", "tracking_frame", id_column],
                        right_on=["match_id", "period", "frame", "player_id"], how="left"))
-        x, y = turned(pl.col("x"), pl.col("y"), pl.col("attacking_side"))
-        return found.select(*KEYS, x.alias(f"{prefix}_x"), y.alias(f"{prefix}_y"),
+        return turned(found, "x", "y").select(*KEYS, pl.col("x").alias(f"{prefix}_x"), pl.col("y").alias(f"{prefix}_y"),
                             pl.col("is_detected").alias(f"{prefix}_detected"))
 
     ball = (scan_pose_frames().filter(pl.col("match_id").is_in(enc["match_id"].unique().to_list()))
@@ -122,8 +119,7 @@ def locate(enc: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
             .collect())
     ball = (enc.select(*KEYS, "period", "pose_frame", "attacking_side")
             .join(ball, left_on=["match_id", "period", "pose_frame"], right_on=["match_id", "period", "frame"], how="left"))
-    bx, by = turned(pl.col("ball_data_x"), pl.col("ball_data_y"), pl.col("attacking_side"))
-    ball = ball.select(*KEYS, bx.alias("ball_x"), by.alias("ball_y"), pl.col("ball_data_z").alias("ball_z"),
+    ball = turned(ball, "ball_data_x", "ball_data_y").select(*KEYS, pl.col("ball_data_x").alias("ball_x"), pl.col("ball_data_y").alias("ball_y"), pl.col("ball_data_z").alias("ball_z"),
                        pl.col("ball_data_is_detected").alias("ball_detected"))
     keeper = (team.filter(pl.col("role") == "GK").group_by(KEYS).agg(pl.col("x").first().alias("defending_goalkeeper_x")))
     located = (enc.select(*KEYS, "period", "pose_frame", "tracking_frame", "team_id", "player_id", "carrier_id",

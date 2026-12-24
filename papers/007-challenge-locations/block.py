@@ -1,6 +1,6 @@
 """The defending team's block at an encounter, and the encounter's place relative to it, for paper 007.
 
-Positions are turned so the defending team's own goal is on the left (`locations.turned`), so
+Positions are turned so the defending team's own goal is on the left (`locations.turned`, which calls `goalside`'s `to_pitch_frame`), so
 "deeper" is smaller x. A player is placed against the block of the other nine outfield players at
 the encounter's frame, since nobody could be outside a block that included them:
 
