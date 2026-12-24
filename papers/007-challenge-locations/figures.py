@@ -1,7 +1,7 @@
 """Analysis script 3: paper 007's figures and tables.
 
 Reads script 1's `locations.parquet` and `defending_players.parquet`, and script 2's
-`block_candidates.parquet`, keeping the chosen block (the defensive and front
+`block_candidates.parquet`, keeping `goalside.block`'s "simple" block (the defensive and front
 lines and the sides each halfway between the two outermost players, and the midpoint
 between the defensive and front lines, built from the nine outfield players other than
 the engaging defender). Every position is
@@ -38,13 +38,15 @@ from matplotlib.patches import Arc, Circle, Rectangle  # noqa: E402
 from scipy.spatial import ConvexHull  # noqa: E402
 
 import figure_style as style  # noqa: E402
-from block import ACROSS, ALONG, PITCH_HALF_LENGTH as L, PITCH_HALF_WIDTH as W, place, units_by_position  # noqa: E402
+from goalside.block import PITCH_HALF_LENGTH as L, PITCH_HALF_WIDTH as W, team_block, zone  # noqa: E402
+
+from block import ACROSS, ALONG  # noqa: E402
 from locations import KEYS  # noqa: E402
 
 OUT = Path(__file__).parent / "outputs"
 TABLES = OUT / "tables"
 FIGURES = Path(__file__).parent / "figures"
-CHOSEN = "halfway"
+CHOSEN = "simple"
 APPROACHES = ("alongside", "chasing from behind", "cutting across from the side", "stepping in from the front",
               "backing off in front", "head-on")
 # For Fig 1, as in paper 006: what each type means, then where the defender is and which way they run, in degrees
@@ -206,18 +208,19 @@ def fig_example(enc: dict, team: pl.DataFrame, path: Path) -> None:
     group = team.filter(pl.all_horizontal(pl.col(k) == enc[k] for k in KEYS) & (pl.col("role") != "GK")
                         & (pl.col("player_id") != enc["player_id"]))
     points = group.select("x", "y").to_numpy().astype(float)
-    p = place(enc["defender_x"], enc["defender_y"], points, units_by_position(points[:, 0]), "pair", "pair")
+    block = team_block(points)
+    z = zone(enc["defender_x"], enc["defender_y"], block)
     fig, ax = plt.subplots(figsize=(style.WIDTH_IN, 6.7), layout="constrained")
     pitch(ax)
     goal_label(ax)
     corners = points[ConvexHull(points).vertices]
     ax.fill(corners[:, 0], corners[:, 1], color="#ececea", zorder=0)
-    draw_block(ax, p.lines, p.edges)
+    draw_block(ax, block.lines, block.sides)
     ax.scatter(points[:, 0], points[:, 1], s=70, color=ENCOUNTER, zorder=3)
     ax.scatter([enc["defender_x"]], [enc["defender_y"]], s=90, color=CHALLENGE, zorder=4)
     ax.scatter([enc["carrier_x"]], [enc["carrier_y"]], s=70, color=style.INK, marker="X", zorder=4)
     print(f"Fig 2: match {enc['match_id']}, {enc['event_id']}, {enc['approach_type']}, {enc['outside_m']:.1f} m outside; "
-          f"zone {ALONG[p.along]}, {ACROSS[p.across]}; lines {np.round(p.lines, 1)}, sides {np.round(p.edges, 1)}")
+          f"zone {ALONG[z.along]}, {ACROSS[z.across]}; lines {np.round(block.lines, 1)}, sides {np.round(block.sides, 1)}")
     finish(fig, path, "How a block is drawn", [
         Line2D([], [], marker="o", ls="", ms=8, color=CHALLENGE, label="defender in the encounter"),
         Line2D([], [], marker="X", ls="", ms=8, color=style.INK, label="carrier"),

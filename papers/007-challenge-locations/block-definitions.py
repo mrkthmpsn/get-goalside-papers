@@ -1,15 +1,15 @@
 """Analysis script 2: every encounter placed against its block, by four definitions of the block.
 
-Each encounter is placed against its defending team's block (`block.place`), built from the outfield players
-other than the engaging defender, so that the defender can be outside it. The four definitions are:
+Each encounter is placed against its defending team's block, built from the outfield players other than the
+engaging defender, so that the defender can be outside it. The four definitions are:
 
-- "halfway", the paper's: the defensive and front lines each halfway between the two players at that end,
-  the midpoint between them, and each side halfway between the two widest players on that side;
-- "outermost players": the lines at the deepest and furthest forward players, the midpoint between them, and
-  the sides at the widest players, which is the usual measure of a team's length and width;
+- "simple", the paper's, `goalside.block`'s default: the defensive and front lines each halfway between the two
+  players at that end, the midpoint between them, and each side halfway between the two widest players on that side;
+- "outermost", also `goalside.block`'s: the lines at the deepest and furthest forward players, the midpoint between
+  them, and the sides at the widest players, which is the usual measure of a team's length and width;
 - "groups by listed role": the nine split into defence, midfield, and attack by the roles in the team sheet,
   the lines at each unit's deepest player, and the sides at the widest players;
-- "groups by position": the same, with the groups from where the players are standing.
+- "groups by position": the same, with the groups from where the players are standing (`block.group_block`).
 
 Needs script 1's outputs. Writes `outputs/block_candidates.parquet`: one row per encounter and definition, with
 the zone, the distance to the nearest line, the distance outside the outline, the lines, the sides, and the
@@ -24,15 +24,14 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from block import ALONG, ROLE_UNITS, outside_outline, place, scaled, units_by_position, units_by_role
+from goalside.block import Block, distance_outside, scaled, team_block, zone
+
+from block import ALONG, ROLE_UNITS, group_block, line_gap, units_by_position, units_by_role
 from locations import KEYS
 
 OUT = Path(__file__).parent / "outputs"
-#: Each definition's units, lines, and sides, in `block.place`'s terms.
-DEFINITIONS = {"halfway": ("position", "pair", "pair"),
-               "outermost players": ("position", "outer", "box"),
-               "groups by listed role": ("role", "deepest", "box"),
-               "groups by position": ("position", "deepest", "box")}
+#: The block's three lines and two sides, as written to the table.
+BLOCK_COLUMNS = ("defence_line", "midfield_line", "front_line", "right_side", "left_side")
 
 
 def outfield_sets(team: pl.DataFrame) -> dict[tuple, tuple[np.ndarray, list[str], np.ndarray]]:
@@ -48,26 +47,27 @@ def outfield_sets(team: pl.DataFrame) -> dict[tuple, tuple[np.ndarray, list[str]
 
 def candidates(located: pl.DataFrame, sets: dict) -> pl.DataFrame:
     """Every encounter placed against its block by each definition, with its position on that definition's typical block."""
-    rows, places = [], []
+    rows, blocks = [], []
     for enc in located.iter_rows(named=True):
         key = tuple(enc[k] for k in KEYS)
         points, roles, ids = sets[key]
         others = ids != enc["player_id"]  # the block without the engaging defender
         points, roles = points[others], [r for r, keep in zip(roles, others) if keep]
-        by = {"position": units_by_position(points[:, 0]), "role": units_by_role(roles)}
-        outside = outside_outline(enc["defender_x"], enc["defender_y"], points)
-        for candidate, (units, at, edge) in DEFINITIONS.items():
-            p = place(enc["defender_x"], enc["defender_y"], points, by[units], at, edge)
-            places.append(p)
-            rows.append({**dict(zip(KEYS, key)), "candidate": candidate, "along": p.along, "across": p.across,
-                         "line_gap_m": p.line_gap_m, "outside_m": outside,
-                         "defence_line": p.lines[0], "midfield_line": p.lines[1], "front_line": p.lines[2],
-                         "right_side": p.edges[0], "left_side": p.edges[1], "x": enc["defender_x"], "y": enc["defender_y"]})
+        x, y = enc["defender_x"], enc["defender_y"]
+        outside = distance_outside(x, y, points)
+        for candidate, block in {"simple": team_block(points, "simple"),
+                                 "outermost": team_block(points, "outermost"),
+                                 "groups by listed role": group_block(points, units_by_role(roles)),
+                                 "groups by position": group_block(points, units_by_position(points[:, 0]))}.items():
+            z = zone(x, y, block)
+            blocks.append(block)
+            rows.append({**dict(zip(KEYS, key)), "candidate": candidate, "along": z.along, "across": z.across,
+                         "line_gap_m": line_gap(x, block), "outside_m": outside,
+                         **dict(zip(BLOCK_COLUMNS, (*block.lines, *block.sides))), "x": x, "y": y})
     table = pl.DataFrame(rows)
-    typical = {r["candidate"]: r for r in table.group_by("candidate").agg(
-        pl.col("defence_line", "midfield_line", "front_line", "right_side", "left_side").median()).iter_rows(named=True)}
-    moved = [scaled(r["x"], r["y"], p, np.array([typical[r["candidate"]][c] for c in ("defence_line", "midfield_line", "front_line")]),
-                    (typical[r["candidate"]]["right_side"], typical[r["candidate"]]["left_side"])) for r, p in zip(rows, places)]
+    typical = {r["candidate"]: Block(*(r[c] for c in BLOCK_COLUMNS))
+               for r in table.group_by("candidate").agg(pl.col(BLOCK_COLUMNS).median()).iter_rows(named=True)}
+    moved = [scaled(r["x"], r["y"], block, typical[r["candidate"]]) for r, block in zip(rows, blocks)]
     return table.with_columns(scaled_x=pl.Series([m[0] for m in moved]), scaled_y=pl.Series([m[1] for m in moved]))
 
 

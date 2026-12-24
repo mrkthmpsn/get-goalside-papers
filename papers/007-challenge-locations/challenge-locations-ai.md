@@ -1,8 +1,10 @@
 ---
-goalside: 0.2.0
+goalside: 0.4.0
 history:
 - date: 2026-12-24
   event: published
+- date: 2026-12-24
+  event: revised
 ---
 
 # 'Where are we?': where defenders meet ball-carriers, on the pitch and relative to team shape
@@ -86,7 +88,7 @@ This section summarises what the analysis code does; Appendix B describes the co
 
 ### 3.1 Data
 
-There are 546 encounters, 259 in Match A and 287 in Match B, of which 71 and 74 have a challenge. The players' positions come from SkillCorner's tracking data, at 10 frames per second. They were read with `goalside v0.2.0`, an open-source package that converts providers' open data into tables (Appendix A).
+There are 546 encounters, 259 in Match A and 287 in Match B, of which 71 and 74 have a challenge. The players' positions come from SkillCorner's tracking data, at 10 frames per second. They were read with `goalside v0.4.0`, an open-source package that converts providers' open data into tables (Appendix A).
 
 Every encounter has a position for all ten of the defending team's outfield players. The defender's was detected in 541 of the 546 encounters, and their teammates' positions were detected 80% of the time. Section 5.3 covers what the other 20% means for the results.
 
@@ -201,7 +203,7 @@ It does mean that approach types shouldn't be compared as though everything else
 
 ## Sources
 
-- **Data:** SkillCorner open data (https://github.com/SkillCorner/opendata), matches 1925299 (Brisbane Roar v Perth Glory, 2024-12-21) and 1996435 (Sydney FC v Adelaide United, 2025-02-01). Converted with `goalside v0.2.0` into the `skillcorner.tracking`, `pose_frames`, `dynamic_events`, and `match_players` tables (Appendix A).
+- **Data:** SkillCorner open data (https://github.com/SkillCorner/opendata), matches 1925299 (Brisbane Roar v Perth Glory, 2024-12-21) and 1996435 (Sydney FC v Adelaide United, 2025-02-01). Converted with `goalside v0.4.0` into the `skillcorner.tracking`, `pose_frames`, `dynamic_events`, and `match_players` tables (Appendix A).
 - **SkillCorner's opendata README** (https://github.com/SkillCorner/opendata), for `is_detected`, which marks whether a player's position was detected or extrapolated.
 - **Earlier work:** ['Crouch, pause, engage': splitting defensive encounters with ball-carriers into phases](../006-engagement-phases/engagement-phases-ai.md), for the encounters, the challenges, and the approach types, and [Lights, camera, action: SkillCorner open data camera coverage](../001-tracking-pose-coverage/tracking-pose-coverage-ai.md), for detected and extrapolated positions.
 - **Credit:** Data: SkillCorner open data (https://github.com/SkillCorner/opendata). Any figure or table taken from this blog-paper carries that credit.
@@ -210,7 +212,7 @@ It does mean that approach types shouldn't be compared as though everything else
 
 ### Appendix A: versions
 
-The blog-paper's results come from `goalside v0.2.0`, reading these tables at these schema versions:
+The blog-paper's results come from `goalside v0.4.0`, reading these tables at these schema versions:
 
 | Table | Schema version |
 | --- | --- |
@@ -219,7 +221,7 @@ The blog-paper's results come from `goalside v0.2.0`, reading these tables at th
 | `skillcorner.dynamic_events` | 1 |
 | `skillcorner.match_players` | 1 |
 
-`goalside v0.2.0` converted them from this data:
+`goalside v0.4.0` converted them from this data:
 
 | Data | Version | Checked |
 | --- | --- | --- |
@@ -231,7 +233,7 @@ The blog-paper's results come from `goalside v0.2.0`, reading these tables at th
 The analysis runs as three scripts in this folder, in the order below, with three modules beside them:
 
 - `locations.py` reads the encounters and finds the players' positions;
-- `block.py` draws the block and places a player against it;
+- `block.py` draws the two blocks from groups of players that section 5.3 compares with the blog-paper's, which comes from `goalside`'s `goalside.block`, as do the zones, the distance outside the outline, and the scaling onto a typical block;
 - `figure_style.py` sets the figures' sizes and refuses to save one whose text is too small, cut off, or overlapping.
 
 Every script needs both matches' tables in `goalside`'s data directory. The first also needs `phases.parquet`, which the engagement phases blog-paper's `phases.py` writes to its own `outputs/`. It is read from `../006-engagement-phases/outputs/`, or from the folder that the `PAPER_006_OUTPUTS` environment variable names. In the pseudocode, x runs from the defending team's goal line at −52.5 to the other at 52.5, and y from −34 on the defending team's right to 34 on its left.
@@ -257,7 +259,7 @@ turned      = (-x, -y) if the defending team's attacking_side == "right_to_left"
 
 #### B.2 The block
 
-**Location.** `block-definitions.py`, which takes about 35 seconds. It places every encounter against four definitions of the block: 'halfway', the one used in this blog-paper; the outermost players, with the lines and sides at the single deepest, furthest forward, and widest players; and two with each line at the deepest player of a group of players and the sides at the widest players. The groups split the nine teammates into defence, midfield, and attack, either by their roles on the team sheet or by where they are standing, so that the players within each group are as close together as possible. The other three are there for the comparisons in section 5.3.
+**Location.** `block-definitions.py`, which takes about 35 seconds. It places every encounter against four definitions of the block: the one used in this blog-paper; the outermost players, with the lines and sides at the single deepest, furthest forward, and widest players; and two with each line at the deepest player of a group of players and the sides at the widest players. The groups split the nine teammates into defence, midfield, and attack, either by their roles on the team sheet or by where they are standing, so that the players within each group are as close together as possible. The other three are there for the comparisons in section 5.3.
 
 **Steps.**
 
@@ -277,7 +279,7 @@ scaled         = the same share of the way between neighbouring markers, with th
 
 **Outputs.** `block_candidates.parquet`, one row per encounter and version.
 
-**Reuse.** `block.place` and `block.outside_outline` take any position and any set of players, so they would work for other events.
+**Reuse.** The block, the zones, the distance outside the outline, and the scaling are `goalside.block`'s, which takes any position and any set of players, so they would work for other events and other providers' data.
 
 #### B.3 The figures and tables
 
@@ -303,4 +305,4 @@ Figure 8 shows the encounters in each of the two wide thirds of the pitch, on th
 
 ## Revisions
 
-None since publication.
+**2026-12-24.** The block used in the blog-paper, the one from the outermost players in section 5.3, the zones, the distance outside the outline, and the scaling onto a typical block now come from `goalside v0.4.0`'s `goalside.block` module, in place of the blog-paper's own code for them, so the blog-paper names `goalside v0.4.0` where it named v0.2.0. No result changes. `goalside` works in 64-bit numbers where the blog-paper's code kept the positions' 32-bit ones, which changes the lines, the sides, and the scaled positions by less than 0.1mm and moves no encounter to another zone.
