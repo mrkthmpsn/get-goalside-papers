@@ -3,8 +3,6 @@ goalside: 0.2.0
 history:
 - date: 2026-12-24
   event: published
-- date: 2026-12-24
-  event: revised
 ---
 
 # 'Where are we?': where defenders meet ball-carriers, on the pitch and relative to team shape
@@ -305,4 +303,4 @@ Figure 8 shows the encounters in each of the two wide thirds of the pitch, on th
 
 ## Revisions
 
-**2026-12-24.** `locations.py` turns positions with `goalside`'s `to_pitch_frame` function, which negates x and y on rows whose attacking side is `right_to_left`, where it had done the same negation itself. `block-definitions.py` no longer looks up substitutes' usual roles in the Dynamic Events data, because every tracked player is listed in `skillcorner.match_players` with the role they played. No output changes.
+None since publication.
