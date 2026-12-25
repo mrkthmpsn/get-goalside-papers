@@ -5,6 +5,8 @@ history:
   event: published
 - date: 2026-12-24
   event: revised
+- date: 2026-12-25
+  event: revised
 ---
 
 # 'Where are we?': where defenders meet ball-carriers, on the pitch and relative to team shape
@@ -23,7 +25,7 @@ The findings:
 
 - **Most encounters happen towards the sides of the pitch.** 75% are in one of the two outer thirds of the pitch's width, and nearly half (48%) are in the defending team's own third.
 - **However, wide encounters are usually not outside the defensive block.** Fewer than half (43%) of the encounters in those outer thirds were outside the width of the defensive block.
-- **Different types of approach tend to happen in different parts of the pitch.** The clearest contrast is between chasing a carrier from behind, which mostly happens in the middle and attacking thirds, and backing off in front of one, which mostly happens near the defending team's own goal.
+- **The further in front of the carrier a defender approaches from, the nearer their own goal the encounter tends to be.** 61% of approaches from in front of the carrier happen in the defending team's own third, compared with 49% of those from beside and 37% of those from behind.
 - **Location makes little difference to whether the defender makes a challenge.** They do so in around a quarter of encounters, whether those are near their own goal, in midfield, or out wide.
 
 Looking at encounters relative to the defensive block gives a different picture from the pitch map alone, and the same could be true of other events.
@@ -52,7 +54,7 @@ The first three definitions come from the [engagement phases blog-paper](../006-
 
 **Challenge.** The part of an encounter in which the defender's leg goes in towards the ball (section 3.2 of that blog-paper). Not every encounter has one.
 
-**Approach type.** The direction from which the defender closes in on the carrier, in six types (section 4.1 of that blog-paper). Figure 1 shows each of them. There are 51 encounters without a type, because there was no approach or because one of the players was moving too slowly to have a running direction.
+**Approach type.** The direction from which the defender closes in on the carrier, in six types (section 4.1 of that blog-paper). A defender is in front of the carrier when they are within 30° of the carrier's running direction, beside them from 30° to 120°, and behind them beyond that. Figure 1 shows each of them. There are 51 encounters without a type, because there was no approach or because one of the players was moving too slowly to have a running direction.
 
 ![Drawing of the six approach types, from above](figures/fig1-approach-types-drawn.png)
 
@@ -136,7 +138,7 @@ The defender in the encounter, who can be a player of any position, is inside th
 
 ### 4.4 Each type of approach has its own tendencies across the pitch
 
-The six types of approach are spread across the pitch in slightly different ways (Figure 6). The most notable difference is between chasing a carrier from behind and backing off in front of one. Nearly two thirds of encounters in which the defender chases from behind happen in the middle and attacking thirds, whereas nearly four in five of those in which they back off happen in their own third (Table 1).
+The six types of approach are spread across the pitch in slightly different ways (Figure 6). The clearest pattern is in where the defender starts relative to the carrier. 61% of the 44 encounters in which the defender approaches from in front happen in their own third, compared with 49% of the 320 from beside, and 37% of the 131 from behind (Table 1).
 
 ![Encounters on the pitch, with one panel for each approach type](figures/fig6-approach-types.png)
 
@@ -147,17 +149,17 @@ The six types of approach are spread across the pitch in slightly different ways
 | approach | encounters | in the defending third (%) | in the middle third (%) | in the attacking third (%) |
 | --- | --- | --- | --- | --- |
 | 'chasing from behind': the defender is behind the carrier | 131 | 37 | 41 | 21 |
-| 'cutting across from the side': beside the carrier, running across or towards them | 71 | 41 | 38 | 21 |
-| 'alongside': beside the carrier, both running the same way | 161 | 45 | 39 | 16 |
-| 'stepping in from the front': in front of the carrier, moving across their path | 69 | 55 | 35 | 10 |
-| 'head-on': in front of the carrier, the two running at each other | 29 | 59 | 21 | 21 |
-| 'backing off in front': in front of the carrier, both moving the same way | 34 | 79 | 18 | 3 |
+| 'cutting across from the side': beside the carrier, running across or towards them | 132 | 48 | 34 | 18 |
+| 'alongside': beside the carrier, both running the same way | 188 | 50 | 36 | 14 |
+| 'stepping in from the front': in front of the carrier, moving across their path | 16 | 50 | 44 | 6 |
+| 'head-on': in front of the carrier, the two running at each other | 21 | 62 | 24 | 14 |
+| 'backing off in front': in front of the carrier, both moving the same way | 7 | 86 | 14 | 0 |
 | no type | 51 | 57 | 35 | 8 |
 | all encounters | 546 | 48 | 36 | 16 |
 
-More generally, the three approaches from in front of the carrier happen mostly in the defending third, and the three from beside or behind them happen mostly further up.
+Backing off in front is the most concentrated near goal, with 6 of its 7 encounters in the defending third, but it is too small a group to say much about on its own.
 
-The rest of the team moves up and down the pitch with these encounters. The defensive line is typically twice as far from its own goal when a defender is chasing from behind (32m) as when one is backing off (16m). Relative to the block, there is less to separate the types (Figure 7).
+The rest of the team moves up and down the pitch with these encounters. The defensive line is typically further from its own goal when the defender approaches from behind (32m) than from beside (24m) or from in front (19m). Relative to the block, there is less to separate the types (Figure 7).
 
 ![Encounters against the block, with one panel for each approach type](figures/fig7-block-approach-types.png)
 
@@ -165,7 +167,7 @@ The rest of the team moves up and down the pitch with these encounters. The defe
 
 ### 4.5 Location makes little difference to whether there is a challenge
 
-The earlier blog-paper found that the type of approach makes little difference to whether a challenge follows, and the same is true of the location. Between 21% and 32% of encounters have a challenge in eight of the nine pitch zones (Figure 3). The ninth, in the centre of the attacking third, has 3 challenges from 21 encounters.
+The earlier blog-paper found that the type of approach makes little difference to whether a challenge follows (between 26% and 38% for each type), and the same is true of the location. Between 21% and 32% of encounters have a challenge in eight of the nine pitch zones (Figure 3). The ninth, in the centre of the attacking third, has 3 challenges from 21 encounters.
 
 Being wide of the block doesn't change it much either, with a challenge in 31% of encounters there and in 24% of those inside its width. The share is highest behind the defensive line, where 12 of 30 encounters have a challenge, but that is too few to say with statistical certainty whether defenders there are really more likely to make one (although it seems plausible that that's the case).
 
@@ -179,13 +181,14 @@ That doesn't necessarily mean that the defender had direct help. A teammate who 
 
 ### 5.2 Location and approach type go together, but one may not cause the other
 
-Defenders chase from behind more often higher up the pitch, and back off more often near their own goal. That could be because of the location itself, but it could also be that both come from the situation. One possible theory is that some of the chasing happens after the carrier has broken through a press, which would put the encounter high up the pitch and the defender behind the carrier at the same time. This blog-paper doesn't look at what happened before each encounter, so it can't separate the two.
+Defenders chase from behind more often higher up the pitch, and approach from in front more often near their own goal. That could be because of the location itself, but it could also be that both come from the situation. One possible theory is that some of the chasing happens after the carrier has broken through a press, which would put the encounter high up the pitch and the defender behind the carrier at the same time. This blog-paper doesn't look at what happened before each encounter, so it can't separate the two.
 
-It does mean that approach types shouldn't be compared as though everything else about them were equal. If later work finds that defenders move differently when chasing than when backing off, part of that difference could come from where on the pitch the two tend to happen.
+It does mean that approach types shouldn't be compared as though everything else about them were equal. If later work finds that defenders move differently when chasing than when approaching from in front, part of that difference could come from where on the pitch the two tend to happen.
 
 ### 5.3 Limitations
 
-- **The data is two matches, and four teams.** The approach types with the fewest encounters have only 29 and 34, so a handful more could change their percentages noticeably. No tests of statistical significance were run, and the results describe these two matches rather than defending in general.
+- **The data is two matches, and four teams.** The approach types with the fewest encounters have only 7 and 16, so a handful more could change their percentages noticeably. No tests of statistical significance were run, and the results describe these two matches rather than defending in general.
+- **The approach types depend on where their limits are drawn.** With 60° rather than 30° as the limit for a defender being in front of the carrier, as in the first version of the engagement phases blog-paper, the three types in front have 132 encounters rather than 44, and 62% of them are in the defending third, against 44% of those from beside and 37% of those from behind, so the order from behind to in front is the same with either limit. Each type is also decided from median angles over up to 3 seconds of the approach, so an approach that curves from one type to another gets whichever its medians land in.
 - **One in five of the teammates' positions is an estimate.** The camera follows the ball, so the players it misses are mostly the ones far from it: the teammates it detected were a median of 15m from the defender, and the extrapolated ones were 29m away. That matters most for the edges of the block. The widest player on the far side was extrapolated in 26% of encounters, and the deepest player in 24%. The results do hold up when the camera saw most of the team. In the 269 encounters where at least eight of the nine teammates were detected, 35% are wide of the block and 44% are inside its outline, compared to 34% and 45% overall.
 - **How many encounters are in each part of the block depends on how it is drawn** (Appendix B.2). Across the pitch, putting the sides at the single widest players would make 21% of encounters wide of the block, rather than 34%. From front to back, putting the lines at the single deepest and furthest forward players would move around 3% of encounters into the block at each end. The split between the back and front halves is the most sensitive, because the midpoint is a simple choice that doesn't follow where a team's midfielders are. With the lines at groups of players instead, the front half has more encounters than the back half.
 - **Each encounter is a single snapshot.** It shows where the defender was when they got close to the carrier, but not how they got there. A defender 5m outside the block might have stepped out to meet the carrier, or might already have been out of position.
@@ -199,7 +202,7 @@ It does mean that approach types shouldn't be compared as though everything else
 - **What happens just before a defender chases from behind.** The seconds leading up to the encounter would show whether the carrier had just broken a press, or had received the ball in space.
 - **How defenders leave the block.** Following the defender's distance from the outline over time would separate those who step out to meet the carrier from those who were already outside.
 - **How much direct support the defender has.** The distance to the nearest teammates, and whether they are between the carrier and the goal, would show whether an encounter inside the block is any less isolated than one outside it.
-- **A closer look at running alongside the carrier.** It is the most common approach, with 161 encounters, and 46 of those have a challenge. The body pose data could show what differs between those 46 and the other 115, such as how close the defender gets, how their body is turned, and when they choose to put a leg in.
+- **A closer look at running alongside the carrier.** It is the most common approach, with 188 encounters, and 53 of those have a challenge. The body pose data could show what differs between those 53 and the other 135, such as how close the defender gets, how their body is turned, and when they choose to put a leg in.
 
 ## Sources
 
@@ -304,5 +307,7 @@ Figure 8 shows the encounters in each of the two wide thirds of the pitch, on th
 **Figure 8.** Encounters in the defending team's left third (top) and right third (bottom), from both matches. On the right, each third's encounters are drawn against a typical block for that third, with its lines and sides at their median positions for those encounters, and placed in the same way as in Figure 4 (section 3.2).
 
 ## Revisions
+
+**2026-12-25.** The approach types follow the engagement phases blog-paper's revision of the same date, in which a defender is in front of the carrier within 30° of the carrier's running direction, where the limit was 60°. That moves 88 encounters from the three types in front to the two beside: 53 from stepping in from the front and 8 from head-on to cutting across from the side, and 27 from backing off in front to alongside. The abstract's third finding becomes a gradient from behind to in front rather than a contrast between chasing and backing off, which now has only 7 encounters. Figures 1, 6, and 7, Table 1, sections 2, 4.4, 4.5, 5.2, and 5.3, and the future points for research change with it, and every result that doesn't use the approach types is unchanged.
 
 **2026-12-24.** The block used in the blog-paper, the one from the outermost players in section 5.3, the zones, the distance outside the outline, and the scaling onto a typical block now come from `goalside v0.4.0`'s `goalside.block` module, in place of the blog-paper's own code for them, so the blog-paper names `goalside v0.4.0` where it named v0.2.0. No result changes. `goalside` works in 64-bit numbers where the blog-paper's code kept the positions' 32-bit ones, which changes the lines, the sides, and the scaled positions by less than 0.1mm and moves no encounter to another zone.

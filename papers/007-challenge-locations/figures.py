@@ -55,7 +55,7 @@ DRAWN = {"chasing from behind": ("the defender is behind\nthe carrier", 180, 0),
          "alongside": ("beside the carrier, both\nrunning the same way", 90, -15),
          "cutting across from the side": ("beside the carrier, running\nacross or towards them", 90, -90),
          "backing off in front": ("in front of the carrier, both\nmoving the same way", 0, 0),
-         "stepping in from the front": ("in front of the carrier,\nmoving across their path", 40, -90),
+         "stepping in from the front": ("in front of the carrier,\nmoving across their path", 18, -90),
          "head-on": ("in front of the carrier, the two\nrunning at each other", 0, 180)}
 ENCOUNTER, CHALLENGE = "#9c9c9c", "#257de0"  # neutral, and the reference palette's first categorical slot
 MIN_RATE = 20  # a zone with fewer encounters than this shows its challenge share unshaded, in grey
@@ -428,7 +428,7 @@ def fig_approaches_drawn(path: Path) -> None:
     fig, axes = plt.subplots(2, 3, figsize=(style.WIDTH_IN, 6.4))
     fig.subplots_adjust(left=0.01, right=0.99, top=0.82, bottom=0.09, wspace=0.04, hspace=0.42)
     for ax, (name, (words, bearing, heading)) in zip(axes.flat, DRAWN.items()):
-        for edge in np.radians((60, -60, 120, -120)):
+        for edge in np.radians((30, -30, 120, -120)):
             ax.plot(np.array([0.6, 2.9]) * np.cos(edge), np.array([0.6, 2.9]) * np.sin(edge), color=style.MARKING, lw=1, ls="--", zorder=0)
         place_at, run = np.radians(bearing), np.radians(heading)
         x, y = 2.2 * np.cos(place_at), 2.2 * np.sin(place_at)
@@ -442,7 +442,7 @@ def fig_approaches_drawn(path: Path) -> None:
         ax.text(0.5, 1.24, name.capitalize(), transform=ax.transAxes, ha="center", va="bottom", fontsize=style.BODY, weight="bold")
         ax.text(0.5, 1.2, words, transform=ax.transAxes, ha="center", va="top", fontsize=style.SMALL)
     fig.suptitle("The six types of approach, from above", x=0.01, y=0.985, ha="left")
-    fig.text(0.01, 0.015, "Arrows: each player's running direction. Dashed lines: 60° and 120° from the carrier's running\ndirection, "
+    fig.text(0.01, 0.015, "Arrows: each player's running direction. Dashed lines: 30° and 120° from the carrier's running\ndirection, "
              "which divide in front of, beside, and behind.", fontsize=style.SMALL, color=style.SECONDARY, va="bottom")
     style.save(fig, path)
 
