@@ -78,7 +78,7 @@ SCHEMATIC = {
     "alongside": (90, -15),
     "cutting across from the side": (90, -90),
     "backing off in front": (0, 0),
-    "stepping in from the front": (40, -90),
+    "stepping in from the front": (18, -90),
     "head-on": (0, 180),
 }
 
@@ -236,7 +236,7 @@ def schematic_figure() -> None:
     fig, axes = plt.subplots(2, 3, figsize=(11, 7), layout="constrained")
     blue = PHASE_COLOURS["approach"]
     for ax, t in zip(axes.flat, APPROACH_TYPES):
-        for edge in (60, -60, 120, -120):
+        for edge in (30, -30, 120, -120):
             a = np.radians(edge)
             ax.plot([0.6 * np.cos(a), 3 * np.cos(a)], [0.6 * np.sin(a), 3 * np.sin(a)], color="#d9d7d2", lw=1, ls="--", zorder=0)
         ax.annotate("", xy=(1.2, 0), xytext=(0, 0), arrowprops={"arrowstyle": "-|>", "color": GREY, "lw": 3})
@@ -255,7 +255,7 @@ def schematic_figure() -> None:
         ax.axis("off")
         ax.set_title(APPROACH_WORDS[t], fontsize=9)
     fig.suptitle("The six approach categories, from above, with the carrier running to the right. Arrows: each player's running "
-                 "direction.\nDashed lines: 60° and 120° from the carrier's, which divide in front of, beside, and behind.", fontsize=9)
+                 "direction.\nDashed lines: 30° and 120° from the carrier's, which divide in front of, beside, and behind.", fontsize=9)
     fig.savefig(FIG_DIR / "fig2-approach-categories.png", dpi=DPI)
     plt.close(fig)
 

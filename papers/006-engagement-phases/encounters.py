@@ -257,7 +257,7 @@ def approach_angles(defender_hips: np.ndarray, carrier_hips: np.ndarray, frames:
 def approach_type(bearing_deg: float | None, crossing_deg: float | None) -> str | None:
     """One of `APPROACH_TYPES`, or None when either angle is unknown.
 
-    The defender is in front under 60 degrees of bearing, beside from 60 to 120 and behind beyond; the
+    The defender is in front under 30 degrees of bearing, beside from 30 to 120 and behind beyond; the
     players run the same way under 60 degrees of crossing, across from 60 to 120 and head-on beyond. From
     behind is always chasing, and from the side running head-on counts as cutting across.
     """
@@ -265,7 +265,7 @@ def approach_type(bearing_deg: float | None, crossing_deg: float | None) -> str 
         return None
     if bearing_deg >= 120:
         return "chasing from behind"
-    if bearing_deg >= 60:
+    if bearing_deg >= 30:
         return "alongside" if crossing_deg < 60 else "cutting across from the side"
     if crossing_deg < 60:
         return "backing off in front"

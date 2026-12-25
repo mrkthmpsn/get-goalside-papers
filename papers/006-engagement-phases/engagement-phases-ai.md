@@ -1,9 +1,11 @@
 ---
-goalside: 0.2.0
+goalside: 0.4.0
 history:
 - date: 2026-11-29
   event: published
 - date: 2026-11-29
+  event: revised
+- date: 2026-12-25
   event: revised
 ---
 
@@ -29,10 +31,10 @@ For further analysis, defensive position groups are separated into central defen
 
 The findings:
 
-- **The most common 'approach' type is drawing alongside (side-by-side) an opponent**: this held across position groups, 27% of centre-backs' encounters, 39% of full-backs', and 28% of everyone else's.
+- **The most common 'approach' type is drawing alongside (side-by-side) an opponent**: this held across position groups, 32% of centre-backs' encounters, 48% of full-backs', and 31% of everyone else's.
 - **Centre-backs engage least often**, one encounter every 13.4 minutes played, against 7.8 for full-backs and 6.2 for everyone else.
 - **Most challenges come almost as soon as the players are close.** The defender's leg goes in within 0.2s of the two players coming within 2m of each other in 91 of the 145 challenges (63%).
-- **No statistically significant difference between the position groups in how they approach, hold, or challenge in this sample.** Granted, this is not hugely surprising in a sample of just two matches.
+- **Almost no statistically significant differences between the position groups in how they approach, hold, or challenge in this sample**. Granted, this is not hugely surprising in a sample of just two matches.
 
 Part of the motivation for dividing the data around encounters in this way is that (with a larger sample size of data) this may inform guidance on training splits for players in different positions.
 
@@ -164,9 +166,16 @@ An approach is categorised using two angles, each taken as its median over the a
 - where the defender is, as the angle between the carrier's running direction and the line from the carrier to the defender;
 - how the two are running, as the angle between their running directions.
 
-Both angles are divided at 60° and 120°. That would give nine combinations, which are reduced to the six categories in Figure 2: all of the approaches from behind the carrier are combined into one category, and so are all of those from beside the carrier in which the defender isn't running the same way. That second category, 'cutting across from the side', is a defender running in towards the carrier's path from beside them.
+Each angle is divided into three bands:
 
-An encounter with no approach, or where either player is moving too slowly to have a running direction, has no approach category. The last 3s is used for categorisation of longer approaches. That applies to 64 of the 506 approaches and changes the category of 9 (Appendix C.2).
+- where the defender is: in front of the carrier under 30°, beside them from 30° to 120°, and behind them at 120° or more;
+- how the two are running: the same way under 60°, across each other from 60° to 120°, and towards each other at 120° or more.
+
+The band in front of the carrier is narrower than the band behind because of what the carrier can see.
+
+The two sets of bands give nine combinations, which are reduced to the six categories in Figure 2. Every approach from behind the carrier is one category, 'chasing from behind', whichever way the defender runs. From beside the carrier, a defender running the same way is 'alongside', and one running across or towards the carrier is 'cutting across from the side'. From in front, each of the three directions is a category of its own: 'backing off in front', 'stepping in from the front', and 'head-on'.
+
+An encounter with no approach, or where either player is moving too slowly to have a running direction, has no approach category. The last 3s is used for categorisation of longer approaches. That applies to 64 of the 506 approaches and changes the category of 6 (Appendix C.2).
 
 ![Drawing of the six approach categories](figures/fig2-approach-categories.png)
 
@@ -176,7 +185,7 @@ An encounter with no approach, or where either player is moving too slowly to ha
 
 **Figure 3.** A typical approach in each category. Each is the encounter whose two angles are closest to the category's medians, out of approaches of 1 to 2.5s whose first and last thirds are in the same category and whose players both have pose data. The arrowheads show the direction of movement.
 
-In the most common kind of approach, the defender is beside the carrier and the two are running the same way. This accounts for 29% of encounters, and defenders coming from behind account for another 24% (Table 3). The defender is in front of the carrier in about a quarter of encounters, across the three categories of that kind.
+In the most common kind of approach, the defender is beside the carrier and the two are running the same way. This accounts for 34% of encounters, and defenders coming from behind account for another 24% (Table 3). The defender is in front of the carrier in 44 encounters (8%), across the three categories of that kind.
 
 **Table 3.** Encounters by approach category. Match percentages are of that match's encounters. The last column is the percentage of each row's encounters that have a challenge.
 
@@ -187,19 +196,19 @@ In the most common kind of approach, the defender is beside the carrier and the 
 </thead>
 <tbody>
 <tr><td>'chasing from behind': the defender is behind the carrier</td><td>131</td><td>24.0</td><td>22.8</td><td>25.1</td><td>26.0</td></tr>
-<tr><td>'alongside': beside the carrier, both running the same way</td><td>161</td><td>29.5</td><td>31.3</td><td>27.9</td><td>28.6</td></tr>
-<tr><td>'cutting across from the side': beside the carrier, running across or towards them</td><td>71</td><td>13.0</td><td>12.0</td><td>13.9</td><td>26.8</td></tr>
-<tr><td>'backing off in front': in front of the carrier, both moving the same way</td><td>34</td><td>6.2</td><td>6.2</td><td>6.3</td><td>26.5</td></tr>
-<tr><td>'stepping in from the front': in front of the carrier, moving across their path</td><td>69</td><td>12.6</td><td>14.3</td><td>11.1</td><td>33.3</td></tr>
-<tr><td>'head-on': in front of the carrier, the two running at each other</td><td>29</td><td>5.3</td><td>5.8</td><td>4.9</td><td>31.0</td></tr>
+<tr><td>'alongside': beside the carrier, both running the same way</td><td>188</td><td>34.4</td><td>36.7</td><td>32.4</td><td>28.2</td></tr>
+<tr><td>'cutting across from the side': beside the carrier, running across or towards them</td><td>132</td><td>24.2</td><td>25.5</td><td>23.0</td><td>28.8</td></tr>
+<tr><td>'backing off in front': in front of the carrier, both moving the same way</td><td>7</td><td>1.3</td><td>0.8</td><td>1.7</td><td>28.6</td></tr>
+<tr><td>'stepping in from the front': in front of the carrier, moving across their path</td><td>16</td><td>2.9</td><td>2.7</td><td>3.1</td><td>37.5</td></tr>
+<tr><td>'head-on': in front of the carrier, the two running at each other</td><td>21</td><td>3.8</td><td>3.9</td><td>3.8</td><td>33.3</td></tr>
 <tr><td>no approach</td><td>40</td><td>7.3</td><td>5.8</td><td>8.7</td><td>10.0</td></tr>
 <tr><td>no category: either player too slow</td><td>11</td><td>2.0</td><td>1.9</td><td>2.1</td><td>9.1</td></tr>
 </tbody>
 </table>
 
-The kind of approach makes little difference to whether a challenge follows, when all positions are taken together. In each of the six categories, between 26% and 33% of encounters have a challenge. Encounters with no approach have one less often, in 4 of 40 (10%).
+The kind of approach makes little difference to whether a challenge follows, when all positions are taken together. In each of the six categories, between 26% and 38% of encounters have a challenge. Encounters with no approach have one less often, in 4 of 40 (10%).
 
-The category also describes the approach (or its last 3s) as a whole, from its median angles, rather than where it ends. Approaches seem to look more similar as the defender approaches the carrier: in 207 of the 447 approaches whose first and last thirds of that span can both be categorised (46%), the two thirds fall in different categories, with the most common changes being last third of defender movement fitting into the 'alongside' category. The most common change would be a defender who starts behind the carrier and finishes alongside them (33 approaches), followed by one who starts cutting across from the side and finishes alongside (21).
+The category also describes the approach (or its last 3s) as a whole, from its median angles, rather than where it ends. Approaches seem to look more similar as the defender approaches the carrier: in 188 of the 447 approaches whose first and last thirds of that span can both be categorised (42%), the two thirds fall in different categories, with the most common changes being last third of defender movement fitting into the 'alongside' category. The most common change would be a defender who starts behind the carrier and finishes alongside them (34 approaches), followed by one who starts cutting across from the side and finishes alongside (28).
 
 ### 4.2 Holds, by duration
 
@@ -279,15 +288,24 @@ The endings all come from the Dynamic Events data. Where the on-ball engagement'
 
 ## 5. Differences between position groups
 
-The comparisons in this section pool both matches. Each share in Tables 7 to 10 was compared between one position group and the other two together, with Fisher's exact test: the share of encounters with a challenge, the share in each approach category (with no approach as one), the share followed by a challenge after each approach category, and, among challenges, the share in each hold category and in each challenge category. That makes 63 comparisons, and their p-values were adjusted with the Benjamini–Hochberg correction, which is defined in section 2 of this blog-paper, Definitions.
+The comparisons in this section pool both matches. Each share in Tables 8 to 11 was compared between one position group and the other two together, with Fisher's exact test: the share of encounters with a challenge, the share in each approach category (with no approach as one), the share followed by a challenge after each approach category, and, among challenges, the share in each hold category and in each challenge category. That makes 63 comparisons, and their p-values were adjusted with the Benjamini–Hochberg correction, which is defined in section 2 of this blog-paper, Definitions.
 
-None of the 63 differences is confirmed: the smallest adjusted p-value is 0.10. Most of the comparisons rest on small counts, since many cells of Tables 8 and 9 hold fewer than 10 encounters, and at those sizes even a difference of 20 or 30 percentage points between groups can't be told apart from chance. The tables therefore describe where each group's encounters came from in these two matches, rather than establishing how the positions differ.
+Two of the 63 differences have an adjusted p-value below 0.05, both in how the defender approaches (Table 7). Both appeared after the limit for a defender being in front of the carrier was narrowed from 60° to 30° (Revisions).
+
+**Table 7.** The two differences between position groups with an adjusted p-value below 0.05. Shares are of each side's encounters.
+
+| approach category | everyone else: share (%) | everyone else: encounters | centre-backs and full-backs: share (%) | centre-backs and full-backs: encounters | adjusted p-value |
+| --- | --- | --- | --- | --- | --- |
+| 'cutting across from the side' | 28 | 109 of 391 | 15 | 23 of 155 | 0.039 |
+| 'stepping in from the front' | 1 | 5 of 391 | 7 | 11 of 155 | 0.039 |
+
+None of the other 61 differences is confirmed: the smallest of their adjusted p-values is 0.06. Most of the comparisons rest on small counts, since many cells of Tables 9 and 10 hold fewer than 10 encounters, and at those sizes even a difference of 20 or 30 percentage points between groups can't be told apart from chance. The tables therefore describe where each group's encounters came from in these two matches, rather than establishing how the positions differ.
 
 ### 5.1 How often each group engages
 
-Centre-backs have an encounter once every 13.4 minutes played, about half as often as full-backs (7.8 minutes) and everyone else (6.2 minutes), and a challenge once every 44 minutes, compared to once every 23 minutes for full-backs and 25 for everyone else (Table 7). These rates per minute aren't among the 63 comparisons, which are all shares of encounters. Within an encounter, centre-backs challenge in 31% and full-backs in 33%, compared to 24% for everyone else.
+Centre-backs have an encounter once every 13.4 minutes played, about half as often as full-backs (7.8 minutes) and everyone else (6.2 minutes), and a challenge once every 44 minutes, compared to once every 23 minutes for full-backs and 25 for everyone else (Table 8). These rates per minute aren't among the 63 comparisons, which are all shares of encounters. Within an encounter, centre-backs challenge in 31% and full-backs in 33%, compared to 24% for everyone else.
 
-**Table 7.** Encounters and challenges by position group. Players are those with any minutes in the group's positions, not including goalkeepers.
+**Table 8.** Encounters and challenges by position group. Players are those with any minutes in the group's positions, not including goalkeepers.
 
 | position group | players | minutes played | encounters | minutes played per encounter | challenges | minutes played per challenge | encounters with a challenge (%) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -297,9 +315,9 @@ Centre-backs have an encounter once every 13.4 minutes played, about half as oft
 
 ### 5.2 Approaches
 
-For every position group, the most common approach is the one in which the defender runs beside the carrier in the same direction, at 27% of centre-backs' encounters, 39% of full-backs', and 28% of everyone else's (Table 8). Centre-backs have no approach in 17% of their encounters, compared to 6% for each of the other two groups.
+For every position group, the most common approach is the one in which the defender runs beside the carrier in the same direction, at 32% of centre-backs' encounters, 48% of full-backs', and 31% of everyone else's (Table 9). Centre-backs have no approach in 17% of their encounters, compared to 6% for each of the other two groups.
 
-**Table 8.** Encounters by approach category and position group. Shares are of the group's encounters, and minutes are the group's minutes played divided by its encounters in that row.
+**Table 9.** Encounters by approach category and position group. Shares are of the group's encounters, and minutes are the group's minutes played divided by its encounters in that row.
 
 <table>
 <thead>
@@ -308,11 +326,11 @@ For every position group, the most common approach is the one in which the defen
 </thead>
 <tbody>
 <tr><td>'chasing from behind': the defender is behind the carrier</td><td>14</td><td>4 of 8</td><td>99</td><td>21</td><td>5 of 20</td><td>37</td><td>26</td><td>25 of 103</td><td>24</td></tr>
-<tr><td>'alongside': beside the carrier, both running the same way</td><td>27</td><td>8 of 16</td><td>50</td><td>39</td><td>13 of 37</td><td>20</td><td>28</td><td>25 of 108</td><td>22</td></tr>
-<tr><td>'cutting across from the side': beside the carrier, running across or towards them</td><td>5</td><td>2 of 3</td><td>264</td><td>6</td><td>2 of 6</td><td>125</td><td>16</td><td>15 of 62</td><td>39</td></tr>
-<tr><td>'backing off in front': in front of the carrier, both moving the same way</td><td>7</td><td>1 of 4</td><td>198</td><td>10</td><td>3 of 10</td><td>75</td><td>5</td><td>5 of 20</td><td>121</td></tr>
-<tr><td>'stepping in from the front': in front of the carrier, moving across their path</td><td>17</td><td>0 of 10</td><td>79</td><td>14</td><td>7 of 13</td><td>58</td><td>12</td><td>16 of 46</td><td>53</td></tr>
-<tr><td>'head-on': in front of the carrier, the two running at each other</td><td>8</td><td>3 of 5</td><td>159</td><td>3</td><td>0 of 3</td><td>250</td><td>5</td><td>6 of 21</td><td>115</td></tr>
+<tr><td>'alongside': beside the carrier, both running the same way</td><td>32</td><td>9 of 19</td><td>42</td><td>48</td><td>15 of 46</td><td>16</td><td>31</td><td>29 of 123</td><td>20</td></tr>
+<tr><td>'cutting across from the side': beside the carrier, running across or towards them</td><td>15</td><td>3 of 9</td><td>88</td><td>15</td><td>5 of 14</td><td>54</td><td>28</td><td>30 of 109</td><td>22</td></tr>
+<tr><td>'backing off in front': in front of the carrier, both moving the same way</td><td>2</td><td>0 of 1</td><td>793</td><td>1</td><td>1 of 1</td><td>749</td><td>1</td><td>1 of 5</td><td>484</td></tr>
+<tr><td>'stepping in from the front': in front of the carrier, moving across their path</td><td>8</td><td>0 of 5</td><td>159</td><td>6</td><td>4 of 6</td><td>125</td><td>1</td><td>2 of 5</td><td>484</td></tr>
+<tr><td>'head-on': in front of the carrier, the two running at each other</td><td>7</td><td>2 of 4</td><td>198</td><td>2</td><td>0 of 2</td><td>375</td><td>4</td><td>5 of 15</td><td>161</td></tr>
 <tr><td>no approach</td><td>17</td><td>0 of 10</td><td>79</td><td>6</td><td>2 of 6</td><td>125</td><td>6</td><td>2 of 24</td><td>101</td></tr>
 <tr><td>no category: either player too slow</td><td>5</td><td>0 of 3</td><td>264</td><td>1</td><td>0 of 1</td><td>749</td><td>2</td><td>1 of 7</td><td>346</td></tr>
 </tbody>
@@ -320,9 +338,9 @@ For every position group, the most common approach is the one in which the defen
 
 ### 5.3 Holds and challenges
 
-Full-backs and everyone else challenge within 0.2s of coming within 2m of the carrier in about two thirds of their challenges, and centre-backs in 7 of their 18 (Table 9). The median hold before a challenge is 0.24s for centre-backs, 0.14s for full-backs, and 0.16s for everyone else. One centre-back made 6 of the 18 challenges by centre-backs.
+Full-backs and everyone else challenge within 0.2s of coming within 2m of the carrier in about two thirds of their challenges, and centre-backs in 7 of their 18 (Table 10). The median hold before a challenge is 0.24s for centre-backs, 0.14s for full-backs, and 0.16s for everyone else. One centre-back made 6 of the 18 challenges by centre-backs.
 
-**Table 9.** Encounters by hold category and position group. Percentages are of each column's encounters. Holds with and without a challenge are measured differently (section 4.2).
+**Table 10.** Encounters by hold category and position group. Percentages are of each column's encounters. Holds with and without a challenge are measured differently (section 4.2).
 
 <table>
 <thead>
@@ -336,9 +354,9 @@ Full-backs and everyone else challenge within 0.2s of coming within 2m of the ca
 </tbody>
 </table>
 
-The direction that the defender faces in a challenge is similar for all three groups, with the carrier to the side in the majority of each group's challenges (Table 10).
+The direction that the defender faces in a challenge is similar for all three groups, with the carrier to the side in the majority of each group's challenges (Table 11).
 
-**Table 10.** Challenges by category and position group. Percentages are of the group's challenges.
+**Table 11.** Challenges by category and position group. Percentages are of the group's challenges.
 
 | challenge | centre-backs | full-backs | everyone else |
 | --- | --- | --- | --- |
@@ -352,11 +370,11 @@ The endings of encounters were not compared between groups, because the 18 chall
 
 ### 6.1 Drawing alongside the carrier is the most common approach in every position
 
-Over a quarter of encounters begin with the defender running beside the carrier in the same direction, and it is the most common approach for centre-backs, full-backs, and everyone else. A defender of any position meets this situation more often than any other single kind of approach.
+About a third of encounters begin with the defender running beside the carrier in the same direction, and it is the most common approach for centre-backs, full-backs, and everyone else. A defender of any position meets this situation more often than any other single kind of approach.
 
 ### 6.2 Two matches are too few to compare positions
 
-The position groups are small: 59 encounters for centre-backs and 96 for full-backs, of which 18 and 32 have a challenge, and divided by approach category most combinations hold fewer than 10 encounters. At those sizes, a difference between two groups has to be very large to stand out from chance, so the absence of confirmed differences says more about the size of the sample than about how positional groups defend differently. The descriptions in section 5 are a starting point for choosing which differences to test on more matches.
+The position groups are small: 59 encounters for centre-backs and 96 for full-backs, of which 18 and 32 have a challenge, and divided by approach category most combinations hold fewer than 10 encounters. At those sizes, a difference between two groups has to be very large to stand out from chance, so the lack of confirmed differences, beyond the two in section 5, says more about the size of the sample than about how positional groups defend differently. The descriptions in section 5 are a starting point for choosing which differences to test on more matches.
 
 ### 6.3 A challenge is the end of a longer movement
 
@@ -364,10 +382,11 @@ Most challenges start within 0.2s of the players coming within 2m of each other,
 
 ### 6.4 Limitations
 
-- **The data is two matches from one competition.** There are 9 centre-backs and 9 full-backs, with under cumulative 800 minutes for each group, and many of the cells in Table 8, which divides encounters by approach category and position group, hold fewer than 10 encounters, where one more challenge would change the rate by 10 percentage points or more. This also has obvious limitations on the ability to tell apart observed differences from chance.
+- **The data is two matches from one competition.** There are 9 centre-backs and 9 full-backs, with under cumulative 800 minutes for each group, and many of the cells in Table 9, which divides encounters by approach category and position group, hold fewer than 10 encounters, where one more challenge would change the rate by 10 percentage points or more. This also has obvious limitations on the ability to tell apart observed differences from chance.
 - **The phase rules come from one person's assessment on a few dozen encounters**, and were not tested with any types of rater reliability measures.
 - **The start and end of a hold depend on SkillCorner's possession times.** A possession recorded as starting late or ending early would cut a hold short, and this also has implications for doing similar work with a different provider.
 - **Pose data is least accurate when players are close together**, which is also when the leg distance decides whether there is a challenge. After cleaning, the largest movement of a limb joint out and back between frames has a 99th percentile of 51cm in frames with another player within 1m, compared to 31cm in ordinary frames ([pose clean-up blog-paper](../005-pose-clean-up/pose-clean-up-ai.md)).
+- **The approach categories depend on where their boundaries are drawn.** The angles spread continuously, so a different boundary moves encounters between categories: with 60° rather than 30° as the limit for a defender being in front of the carrier, 132 encounters were in front rather than 44. Each category is also decided from median angles over up to 3s, so an approach that curves from one category to another gets whichever its medians land in.
 - **'Everyone else' is a broad group of all other positions** - of midfielders, wingers, and forwards -, who are likely to differ from each other as well as from defenders.
 
 ## 7. Implications
@@ -377,7 +396,7 @@ Most challenges start within 0.2s of the players coming within 2m of each other,
 
 ## Future points for research
 
-- **A larger dataset.** In two matches the position groups are too small for any of the 63 comparisons between them to be confirmed, because most rest on fewer than 10 encounters in a category, and the uncertainty in counts that small hides all but very large differences. More matches would show whether the differences in Tables 7 to 10 are real, allow how encounters end to be compared between positions, and allow a fresh sample to be marked by hand to test the rules, since every encounter marked so far was used to develop them.
+- **A larger dataset.** In two matches the position groups are too small for the 63 comparisons between them to say much, because most rest on fewer than 10 encounters in a category, and the uncertainty in counts that small hides all but very large differences. More matches would show whether the differences in Tables 8 to 11 are real, including the two in section 5, allow how encounters end to be compared between positions, and allow a fresh sample to be marked by hand to test the rules, since every encounter marked so far was used to develop them.
 - **Splitting up the 'everyone else' positional group**, into midfielders and forwards of different types. It seems particularly likely that wide midfielders/attackers and central midfielders would have a different distribution of challenge encounter types.
 - **Measuring the body within each phase**, such as knee bend, trunk lean, and hip height through the approach and challenge.
 
@@ -393,7 +412,7 @@ Most challenges start within 0.2s of the players coming within 2m of each other,
 
 ### Appendix A: versions
 
-The blog-paper's results come from `goalside v0.2.0`, reading these tables at these schema versions:
+The blog-paper's results come from `goalside v0.4.0`, reading these tables at these schema versions:
 
 | Table | Schema version |
 | --- | --- |
@@ -403,9 +422,9 @@ The blog-paper's results come from `goalside v0.2.0`, reading these tables at th
 | `skillcorner.dynamic_events` | 1 |
 | `skillcorner.match_players` | 1 |
 
-It cleans pose with `goalside v0.2.0`'s `goalside.skillcorner.clean` module and its `WORKING_METHOD`, fitting the bone lengths that paper 005's `bone-lengths.py` writes.
+It cleans pose with `goalside v0.4.0`'s `goalside.skillcorner.clean` module and its `WORKING_METHOD`, fitting the bone lengths that paper 005's `bone-lengths.py` writes.
 
-`goalside v0.2.0` converted them from this data:
+`goalside v0.4.0` converted them from this data:
 
 | Data | Version | Checked |
 | --- | --- | --- |
@@ -424,7 +443,7 @@ Every script needs both matches' tables in `goalside`'s data directory (the `goa
 
 #### B.1 The phase rules over every on-ball engagement
 
-**Location.** `phases.py` in this folder. The results above come from `goalside v0.2.0`.
+**Location.** `phases.py` in this folder. The results above come from `goalside v0.4.0`.
 
 **How to run it.**
 
@@ -522,7 +541,7 @@ main
   verdict(phases)                    # the rows of Table 1, in the order the rules apply
   outcomes(phases)                   # challenge_outcome from end_type, the possession's end, pass_outcome
   counts(..., by match / with or without a challenge / group)   # Tables 1 to 6, 8 to 10
-  minutes_played()                   # skillcorner.match_players, goalkeepers out          (Table 7)
+  minutes_played()                   # skillcorner.match_players, goalkeepers out          (Table 8)
   comparisons(kept)                  # Fisher's exact test, each group against the other two, on 63 shares;
                                      # Benjamini-Hochberg and Holm corrections               (section 5)
 ```
@@ -700,7 +719,8 @@ Three cases at the edges have rules of their own. A touch that SkillCorner recor
 | new possession joined to the carrier's within | 1s | edges | `KEPT_JOIN_S` |
 | approach categorised over at most its last | 3s | categories | `APPROACH_WINDOW_S` |
 | running direction needs a speed of at least | 1m/s | categories | `MIN_RUNNING_M_S` |
-| approach angles divided at | 60° and 120° | categories | `approach_type` |
+| where the defender is divided at | 30° and 120° | categories | `approach_type` |
+| how the two run divided at | 60° and 120° | categories | `approach_type` |
 | challenge angle divided at | 45° and 135° | categories | `challenge_type` |
 | hold lengths divided at | 0.2s and 1s | categories | `hold_type` |
 
@@ -723,7 +743,7 @@ The rules went through ten drafts, each checked against the author's marks and b
 <tr><td>Each time the players' hips go over 2m apart, the next spell within 2m is a new meeting.</td><td>Spells within 2m that are less than 0.5s apart are one meeting.</td><td>Where the hips hovered around 2m, the gaps between spells were around a third of a second or less, and between separate meetings around half a second or more.</td></tr>
 <tr><td>A defender is ruled out if their own possession ended in the second before the hold starts.</td><td>A defender is ruled out if their own possession ended at any time from 1s before the approach to the end of the encounter.</td><td>The longer window removed challenges in which the defender had just lost the ball to the carrier.</td></tr>
 <tr><td>A challenge counts only if the leg starts going in during the hold.</td><td>A leg already going in when the carrier receives the ball also counts, unless it is nearer the ball than the carrier is.</td><td>Counting only legs that start going in during the hold removed challenges that the author judged legitimate on review. The final rule restores most of those, and none of the contests for a loose ball.</td></tr>
-<tr><td>An approach is categorised from all of it, however long.</td><td>An approach longer than 3s is categorised from its last 3s.</td><td>The last 3s describe the run the defender challenges from. The cap changes the category of 9 of the 64 approaches longer than 3s (Appendix B.5): three in which a player turned during the approach, and six with an angle within 7° of a 60° boundary.</td></tr>
+<tr><td>An approach is categorised from all of it, however long.</td><td>An approach longer than 3s is categorised from its last 3s.</td><td>The last 3s describe the run the defender challenges from. The cap changes the category of 6 of the 64 approaches longer than 3s (Appendix B.5): five with an angle over the whole approach within 6° of a boundary, and one in which the defender went from behind the carrier to beside them.</td></tr>
 <tr><td>Categories are found by clustering the encounters.</td><td>Categories have fixed, round-number boundaries.</td><td>The angles spread continuously rather than forming groups (section 4.1 and Appendix D).</td></tr>
 </tbody>
 </table>
@@ -762,5 +782,7 @@ The count is most sensitive to the leg distance that has to be reached, where 0.
 **How it is used in this blog-paper.** The frame at which a challenge is categorised is set by the phase rules, and the category uses only the angle between the defender's facing direction and the line to the carrier, which is the one property of a single frame that separated on-ball engagements in the clustering.
 
 ## Revisions
+
+**2026-12-25.** A defender is in front of the carrier when they are within 30° of the carrier's running direction, where the limit was 60°. Drawn on the pitch, several approaches in the three categories from in front had the defender 30° to 60° off the carrier's line and approaching from beside, while everything behind the carrier, beyond 120°, is out of the carrier's sight whatever the exact angle. The change moves 88 encounters: 53 from stepping in from the front and 8 from head-on to cutting across from the side, and 27 from backing off in front to alongside. Tables 3 and 9, Figures 2 and 3, the abstract's first and fourth findings, sections 4.1, 5, 5.2, 6.1, and 6.2, the limitations, the future points for research, and Appendix C change with it. Two of the 63 comparisons between position groups now have adjusted p-values below 0.05, where none did, and section 5 gives them in a new Table 7, so the tables after it are renumbered. The analysis was rerun with `goalside v0.4.0`, which writes the same table schema versions as v0.2.0, and every result that doesn't use the approach categories is unchanged.
 
 **2026-11-29.** The limitation on pose data at close range quotes the pose clean-up blog-paper's 99th-percentile limb zigzag in close frames as 51cm, where it had 52cm, following that paper's revision of the same date, which pairs pose frames with tracking frames through `goalside`'s `tracking_frame` function. No result of this paper changes, because the bone lengths it takes from that paper's `bone_lengths.parquet` are the all-frames lengths, which the revision leaves as they were. In the same revision, `ball-to-carrier.py` takes each possession's first and last pose frame from `goalside`'s `pose_frame` function, where it had computed the same `floor(2.5 × frame + 0.5)` itself, and its output is unchanged.
